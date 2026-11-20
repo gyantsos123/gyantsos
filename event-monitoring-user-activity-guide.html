@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event Monitoring · Visibility and attribution</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Questrial&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.slide.cb .hcard:not(.dk),
+.slide.cb .uc,
+.slide.cb .stp,
+.slide.cb .agdr,
+.slide.cb .mrow,
+.slide.cb .fact,
+.slide.cb .doc{
+  background:
+    radial-gradient(150px 96px at 100% 0%, rgba(0,179,255,.16), transparent 72%),
+    linear-gradient(180deg,#fff 0%, #f4fbff 100%);
+  box-shadow:inset 4px 0 0 #90D0FE, inset 0 0 0 1px rgba(144,208,254,.75), 0 8px 18px rgba(0,30,91,.14);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+}
+.hcard.dk{box-shadow:inset 4px 0 0 #00B3FF, 0 8px 18px rgba(0,10,40,.28)}
+.slide.cb .hcard:not(.dk):hover,
+.slide.cb .uc:hover,
+.slide.cb .stp:hover,
+.slide.cb .agdr:hover,
+.slide.cb .mrow:hover,
+.slide.cb .fact:hover,
+.slide.cb .doc:hover{
+  transform:translateY(-4px);
+  box-shadow:inset 4px 0 0 #90D0FE, inset 0 0 0 1px rgba(144,208,254,.55), 0 12px 24px rgba(91,87,232,.32), 0 0 22px rgba(91,87,232,.45);
+}
+.slide.cb{padding:40px 64px 96px}
+.slide.cb .sc{justify-content:flex-start;min-height:0}
+h2{font-size:34px;line-height:1.15;margin-bottom:6px}
+.kicker{margin-bottom:6px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.sub{margin-bottom:16px;font-size:17px;line-height:1.5;max-width:68rem}
+.agd{gap:10px}
+.agdr{padding:14px 18px;align-items:flex-start}
+.agdr b{font-size:17px}
+.agdr span:not(.agdn){font-size:15px;line-height:1.45}
+.agdn,.num{width:36px;height:36px;font-size:16px;box-shadow:0 0 0 6px #EAF5FE}
+.ucs{gap:14px}
+.uc{padding:16px 18px;gap:6px}
+.uc h3{font-size:18px}
+.uc p,.gl{font-size:15px;line-height:1.5}
+.ql{font-size:13px}
+.stp{padding:12px 16px;gap:14px}
+.stp b{font-size:17px}
+.stp p{font-size:15px;line-height:1.5;margin-top:2px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fact{border-radius:18px;padding:16px 18px}
+.fact .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#066AFE;background:#EAF5FE;border-radius:999px;padding:3px 10px}
+.fact b{display:block;font-size:18px;line-height:1.25;margin:8px 0 6px}
+.fact p{margin:0;font-size:15px;line-height:1.5;color:rgba(0,30,91,.8)}
+.q{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;margin-top:8px}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.doc{display:block;border-radius:16px;padding:12px 14px;text-decoration:none;color:#001E5B}
+.doc span{display:block;font-size:13px;font-weight:700;color:#066AFE;margin-bottom:2px}
+.doc b{display:block;font-size:16px;line-height:1.3}
+.two.hd{gap:14px}
+.hcard{padding:18px 20px}
+.hcard .bl{font-size:15px;margin-bottom:8px}
+.hq{margin-bottom:10px}
+.hq p{font-size:15px;line-height:1.5}
+.hp{margin-bottom:10px}
+.hp b{font-size:16px;line-height:1.4}
+.mrows{gap:10px}
+.mrow{grid-template-columns:220px 1fr 28px 1.15fr;padding:12px 14px}
+.mrh{font-size:16px}
+.mrt,.mrf{font-size:14px;line-height:1.45;padding:10px 12px}
+.mrf b{font-size:15px}
+.timeline{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:88px 180px 1fr;gap:12px;align-items:start;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:inset 4px 0 0 #90D0FE}
+.tl b{font-size:15px}
+.tl span{font-size:14px;color:rgba(0,30,91,.78);line-height:1.45}
+.tl .when{font-weight:700;color:#066AFE;font-size:14px}
+a{color:#022AC0}
+.fine{margin-top:12px;font-size:14px;color:rgba(0,30,91,.68);line-height:1.45}
+.slide.thanks{padding:0;background:#0433c9}
+.thanks-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+html,body{height:auto;overflow:auto;background:#EAF5FE}
+#deck{position:relative;left:auto;top:auto;width:auto;height:auto;margin-left:272px;transform:none}
+.slide{position:relative;inset:auto;opacity:1;visibility:visible;overflow:visible;height:auto;scroll-margin-top:18px}
+.slide.cb{padding:48px 56px 120px}
+.slide.cb + .slide.cb{box-shadow:inset 0 1px 0 rgba(0,30,91,.1)}
+.slide.cb .xtl{background:#fff;border:0;color:#001E5B;box-shadow:inset 4px 0 0 #90D0FE, 0 8px 18px rgba(0,30,91,.12);padding:18px 20px}
+.slide.cb .xtl b{color:#001E5B;font-size:17px}
+.slide.cb .xtl span{color:rgba(0,30,91,.78);font-size:15px;line-height:1.5}
+.slide .sc{min-height:0;width:auto;transform:none;display:block}
+.slide.title{min-height:100vh}
+.slide.title:has(.hero-ring) .t-in{position:absolute;left:72px;top:248px;width:min(640px,calc(100% - 400px))}
+.slide.title .eyebrow{font-size:16px;margin-bottom:12px}
+.slide.title h1{font-size:64px;line-height:1.05;margin-bottom:12px}
+.slide.title .t-sub{font-size:28px;font-weight:700;margin:0 0 14px;max-width:28rem}
+.slide.title .t-date{font-size:18px;line-height:1.5;max-width:34rem}
+.hero-ring{width:260px;right:64px;top:72px;bottom:auto;left:auto}
+.part{font-size:22px;line-height:1.3;margin:28px 0 8px;color:#001E5B}
+@media (prefers-reduced-motion:no-preference){
+  .hero-ring .rseg{
+    animation:ringEvery 10s var(--ease) infinite;
+    animation-delay:calc(var(--i) * 120ms);
+  }
+}
+@keyframes ringEvery{
+  0%{opacity:0;transform:scale(.94)}
+  7%{opacity:1;transform:scale(1)}
+  78%{opacity:1;transform:scale(1)}
+  90%{opacity:0;transform:scale(.94)}
+  100%{opacity:0;transform:scale(.94)}
+}
+.slide.thanks{height:68vh;min-height:480px}
+.pg{display:none}
+.rail .hint{margin-top:auto;padding:.7rem .5rem 0;font-size:.78rem;line-height:1.35;color:#90D0FE}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Sections">
+  <a class="brand" href="#welcome"><img src="assets/salesforce-cloud-white.svg" alt=""><span><b>Event Monitoring</b><small>Visibility and attribution</small></span></a>
+  <button class="step" type="button" data-go="frameworks"><span class="dot"></span>Three frameworks</button>
+  <button class="step" type="button" data-go="retention"><span class="dot"></span>Retention</button>
+  <button class="step" type="button" data-go="review"><span class="dot"></span>The review</button>
+  <button class="step" type="button" data-go="setup"><span class="dot"></span>Turn it on</button>
+  <button class="step" type="button" data-go="dashboards"><span class="dot"></span>Dashboards</button>
+  <button class="step" type="button" data-go="pull"><span class="dot"></span>Pull and join</button>
+  <button class="step" type="button" data-go="app"><span class="dot"></span>Build the binder</button>
+  <button class="step" type="button" data-go="docs"><span class="dot"></span>Documentation</button>
+  <p class="hint">Pick a topic, then scroll inside it.</p>
+</nav>
+<div id="barw"><div id="bar"></div></div>
+<div id="deck">
+
+<section class="slide title on" id="welcome">
+  <img class="sf-cloud" src="assets/salesforce-cloud-white.svg" alt="Salesforce">
+  <div class="t-in">
+    <p class="eyebrow">A how-to for a 90-day security review</p>
+    <h1>Event Monitoring</h1>
+    <p class="t-sub">Visibility and attribution</p>
+    <p class="t-date">How to see what each person opened, changed, and downloaded over the last three months, and how to say which user actually did it.</p>
+  </div>
+  <div class="hero-ring ring" aria-hidden="true">
+    <svg viewBox="22 22 256 256" role="img" aria-label="Decorative ring"><g class="rseg" style="--i:0"><path class="lv" d="M151.62 88.02A62 62 0 0 1 197.45 110.09L177.55 126.83A36 36 0 0 0 150.94 114.01Z"/><path class="lv" d="M152.38 59.03A91 91 0 0 1 219.64 91.42L199.74 108.16A65 65 0 0 0 151.70 85.02Z"/><path class="lv" d="M153.14 30.04A120 120 0 0 1 241.83 72.75L221.93 89.49A94 94 0 0 0 152.46 56.03Z"/></g><g class="rseg" style="--i:1"><path class="lv" d="M199.47 112.63A62 62 0 0 1 210.79 162.21L185.30 157.09A36 36 0 0 0 178.72 128.30Z"/><path class="lv" d="M222.61 95.14A91 91 0 0 1 239.22 167.92L213.73 162.80A65 65 0 0 0 201.86 110.82Z"/><path class="lv" d="M245.75 77.66A120 120 0 0 1 267.65 173.63L242.16 168.51A94 94 0 0 0 225.00 93.34Z"/></g><g class="rseg" style="--i:2"><path class="lv" d="M210.06 165.37A62 62 0 0 1 178.35 205.14L166.46 182.01A36 36 0 0 0 184.88 158.93Z"/><path class="lv" d="M238.16 172.56A91 91 0 0 1 191.62 230.93L179.73 207.80A65 65 0 0 0 212.97 166.12Z"/><path class="lv" d="M266.25 179.76A120 120 0 0 1 204.88 256.72L192.99 233.59A94 94 0 0 0 241.06 173.31Z"/></g><g class="rseg" style="--i:3"><path class="lv" d="M175.43 206.55A62 62 0 0 1 124.57 206.55L135.23 182.83A36 36 0 0 0 164.77 182.83Z"/><path class="lv" d="M187.32 232.99A91 91 0 0 1 112.68 232.99L123.34 209.28A65 65 0 0 0 176.66 209.28Z"/><path class="lv" d="M199.22 259.44A120 120 0 0 1 100.78 259.44L111.45 235.73A94 94 0 0 0 188.55 235.73Z"/></g><g class="rseg" style="--i:4"><path class="lv" d="M121.65 205.14A62 62 0 0 1 89.94 165.37L115.12 158.93A36 36 0 0 0 133.54 182.01Z"/><path class="lv" d="M108.38 230.93A91 91 0 0 1 61.84 172.56L87.03 166.12A65 65 0 0 0 120.27 207.80Z"/><path class="lv" d="M95.12 256.72A120 120 0 0 1 33.75 179.76L58.94 173.31A94 94 0 0 0 107.01 233.59Z"/></g><g class="rseg" style="--i:5"><path class="lv" d="M89.21 162.21A62 62 0 0 1 100.53 112.63L121.28 128.30A36 36 0 0 0 114.70 157.09Z"/><path class="lv" d="M60.78 167.92A91 91 0 0 1 77.39 95.14L98.14 110.82A65 65 0 0 0 86.27 162.80Z"/><path class="lv" d="M32.35 173.63A120 120 0 0 1 54.25 77.66L75.00 93.34A94 94 0 0 0 57.84 168.51Z"/></g><g class="rseg" style="--i:6"><path class="lv" d="M102.55 110.09A62 62 0 0 1 148.38 88.02L149.06 114.01A36 36 0 0 0 122.45 126.83Z"/><path class="lv" d="M80.36 91.42A91 91 0 0 1 147.62 59.03L148.30 85.02A65 65 0 0 0 100.26 108.16Z"/><path class="lv" d="M58.17 72.75A120 120 0 0 1 146.86 30.04L147.54 56.03A94 94 0 0 0 78.07 89.49Z"/></g><path class="barc b-data" d="M153.30 24.04A126 126 0 0 1 207.62 262.05"/><path class="barc b-platform" d="M201.68 264.91A126 126 0 0 1 27.94 181.24"/><path class="barc b-agents" d="M26.47 174.81A126 126 0 0 1 146.70 24.04"/></svg>
+  </div>
+</section>
+<section class="slide cb" id="frameworks">
+  <div class="sc">
+    <p class="kicker">Three frameworks</p>
+    <h2>Files, queryable records, and the live event</h2>
+    <h3 class="part">The same activity is recorded three ways</h3>
+    <p class="sub">When you reconstruct what a user did, you are building a timeline. Event Monitoring writes that timeline in three places. They overlap, but you retrieve them differently, and they show up on different delays. Keep the three names separate. A sentence that just says "the log" cannot be checked.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">A CSV you download</span><b>Event Log Files</b><p>Each <code>EventLogFile</code> row points at one CSV. The column names are uppercase. Use the hourly file when you want a faster look, and the daily file when the story has to be complete. Confirm Retain event log files. The in-platform maximum is one year. See the retention section for the 30-day and one-year descriptions Salesforce publishes.</p></article>
+      <article class="fact"><span class="tag">Records you query</span><b>Event Log Objects</b><p>These are standard objects whose names end in <code>EventLog</code>. You query them with SOQL. They exist on Hyperforce only, keep up to 30 days, and one query can cover at most 15 days. Salesforce documents that rows are available about 25 to 45 minutes after the event.</p></article>
+      <article class="fact"><span class="tag">Live, if you enable it</span><b>Real-Time Event Monitoring</b><p>These are platform events you can store, stream, or both. Storage is the record you query later. Streaming is the notification a subscriber receives. Events on the stream are kept for up to three days, and the stream is not the system of record.</p></article>
+    </div>
+    <p class="fine">Transaction Security can block, require an MFA challenge, or notify on a real-time event. That is a decision about the activity, and the outcome is logged. It is not a fourth copy of what the user did. The Flow on a policy is the condition. The action is the block, the challenge, or the notification. Outcomes land in Transaction Security and TransactionSecurityEventLog. An empty row means no decision was logged, which is different from a policy allowing it.</p>
+<h3 class="part">Pick the one that matches the question</h3>
+    <p class="sub">Use all three when they are available. Start with the one that can actually answer the question you have, then use the others to fill in detail.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">Event Log Files</span><b>Use these for anything older than 30 days</b><p>This is also the right place when you need the complete daily file, or when the org is not on Hyperforce. You download a CSV, and the columns depend on <code>EventType</code>. Read the header of the file you downloaded rather than assuming every type shares the same columns.</p></article>
+      <article class="fact"><span class="tag">Event Log Objects</span><b>Use these when you want to query the last 30 days</b><p>They are the right choice on Hyperforce when you want SOQL, a CRM Analytics chart, or the text of a query. Government Cloud and first-party infrastructure do not have these objects. Enterprise, Performance, and Unlimited editions need Shield or the Event Monitoring add-on.</p></article>
+      <article class="fact"><span class="tag">Real-time events</span><b>Use these when something has to hear the event now</b><p>That is a SIEM, or a Transaction Security policy that has to decide in the moment. After the moment passes, query the storage object. Many of those objects are big objects, and big-object SOQL only filters on a short index, so a wide search is easier in the files or the Event Log Objects.</p></article>
+    </div>
+    <p class="fine">Event Log Objects cover many of the Event Log File types, but not every file type. Real-time storage is a smaller set again: login, report, list view, API, URI, files, permission assignment, identity, and the Threat Detection stores.</p>
+<h3 class="part">The file types that usually tell a user's story</h3>
+    <p class="sub">One <code>EventLogFile</code> row points at one file, and <code>EventType</code> decides which columns you get. The full list is the supported event types reference. These are the types you will actually use for a user review.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Who signed in, and from where</span><h3>Login, Logout, and Login As</h3><p>These rows carry status, browser, API type, source IP, TLS, and the login key. Login As is an administrator session sitting on top of another user. Logout closes that login key.</p></article>
+      <article class="uc"><span class="ql">Which pages they opened</span><h3>URI and Lightning</h3><p>URI is classic and general page access. Lightning Page View, Interaction, Performance, and Error describe what happened in Lightning Experience and the mobile app.</p></article>
+      <article class="uc"><span class="ql">What left the org</span><h3>Reports, exports, and files</h3><p>Report and Report Export carry the report and the row counts. Content Transfer covers download, upload, and preview. Document Attachment Downloads is the older path for attachments.</p></article>
+      <article class="uc"><span class="ql">What the API did</span><h3>API, REST, Bulk, and SOAP</h3><p>The API and REST API files include a <code>QUERY</code> column when the call ran a query. REST API also carries the method, status, entity, rows, and connected app. Bulk API is its own event type. API Total Usage is the rolled-up view of consumption, not the individual call.</p></article>
+    </div>
+    <p class="fine">Also download Apex Execution, Apex Callout, Flow, Named Credential, and Transaction Security when the story includes automation. Apex callouts are the Event Log File type <code>ApexCallout</code>, and Named Credential. They are not ApiEvent. ApiEvent is inbound SOAP, REST, and Bulk only. Login, Logout, API Total Usage, Apex Unexpected Exception, and a handful of browser-security types (CSP Violation, CORS Violation, Hostname Redirects, and Insecure External Assets) exist in supported editions even without the add-on. With Shield you have the rest of the catalog. The files do not count against data storage or file storage. In a Developer or trial org, file retention is one day.</p>
+<h3 class="part">Use the hourly file to start, and the daily file to finish</h3>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>The hourly file is faster, and it can be incomplete</b><p>Salesforce documents an expectation of about 3 to 6 hours from the event to the hourly file, and says it can take longer. Hourly files can leave rows out, especially across a site switch or an outage. Use them to get started. Do not treat them as the finished record.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>The daily file is the complete one, and it arrives the next day</b><p>Daily files are generated during non-peak hours the day after the event, so they are unavailable for at least one day. When a newer daily file is delivered for the same date, it replaces the original. Keep the <code>EventLogFile</code> row with the latest <code>CreatedDate</code>.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>The same event can show up twice</b><p>If delivery is retried, a later file can contain rows you already have. Dedupe on request id, event type, and timestamp. Keep querying <code>EventLogFile</code> by <code>CreatedDate</code> so a file that arrives late is still included.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>Copy the files you need to keep</b><p>The files are a source of truth for what was logged, but they are not durable storage across a site switch. An instance refresh or an outage can leave a gap. Copy anything you must keep into the system where you investigate. A Composite API call logs only the parent request.</p></div></div>
+    </div>
+<h3 class="part">The same family, as records you can query</h3>
+    <p class="sub">These object names end in <code>EventLog</code>. You query them with SOQL. You can chart them in CRM Analytics with Salesforce Direct, and you can build a Lightning page on top of them. They are available on Hyperforce, in Enterprise, Performance, and Unlimited, when the org has Shield. As of Spring '25 they are SOQL only.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">The object people ask for first</span><h3>UniqueQueryEventLog</h3><p><code>QueryIdentifier</code> is the SOQL text, or a report id, or a list view id. <code>QueryType</code> tells you which of those it is. <code>SqlIdentifier</code> is the database query id. <code>PlannerIdentifier</code> and <code>BotIdentifier</code> are populated when an agent planner or a bot ran the query. <code>RequestIdentifier</code> matches <code>REQUEST_ID</code> in the CSV, which is how you attach the query text to an API row.</p></article>
+      <article class="uc"><span class="ql">The objects that finish the picture</span><h3>Login, report, file, and API</h3><p>The ones you will use most are <code>LoginEventLog</code>, <code>LogoutEventLog</code>, <code>LoginAsEventLog</code>, <code>ReportEventLog</code>, <code>ReportExportEventLog</code>, <code>ContentTransferEventLog</code>, <code>RestApiEventLog</code>, <code>LightningPageViewEventLog</code>, <code>UriEventLog</code>, <code>PermissionUpdateEventLog</code>, and <code>TransactionSecurityEventLog</code>.</p></article>
+      <article class="uc"><span class="ql">How far back they go</span><h3>30 days on the day they go live</h3><p>Salesforce documents that Event Log Objects include 30 days of historical data on the go-live date, and that data is then retained for up to 30 days. Confirm the org is on Hyperforce before you promise that lookback. A first-party or Government Cloud org uses the files and real-time storage instead.</p></article>
+    </div>
+    <p class="fine">The object list, with a link to each schema, is on <a href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_em_event_log_objects.htm&amp;type=5">Store and Query Log Data with Event Log Objects</a>.</p>
+<h3 class="part">Keep each query inside fifteen days</h3>
+    <div class="two hd">
+      <div class="hcard">
+        <span class="bl">What the query is allowed to do</span>
+        <div class="hq"><p>You can query these objects with SOQL only. Relationship queries, <code>HAVING</code>, and <code>OFFSET</code> are not supported.</p></div>
+        <div class="hq"><p>One query covers at most 15 days of <code>Timestamp</code>. Two pulls cover the 30 days of retention. If you leave the timestamp filter off, Salesforce rewrites the query to the last 15 days.</p></div>
+        <div class="hq"><p><code>DAY_ONLY()</code> is the only date function supported on <code>Timestamp</code>. <code>!=</code> is not supported. Three or more timestamp filters are rejected. An <code>OR</code> or an <code>IN</code> can use at most two timestamp values.</p></div>
+        <div class="hq"><p>These objects are meant for a few people investigating something specific. They are not built for a crowd of users querying at the same time.</p></div>
+      </div>
+      <div class="hcard dk">
+        <span class="bl">A range that stays inside the limit</span>
+        <div class="hp"><b>Put a lower bound and an upper bound on Timestamp, and keep them inside 15 days. Fourteen days is a safe working window.</b></div>
+        <div class="q" style="color:#EAF5FE;background:transparent;padding:0">Timestamp &gt;= 2026-11-05T00:00:00.000Z
+AND Timestamp &lt;= 2026-11-18T23:59:59.000Z</div>
+        <div class="hp" style="margin-top:18px"><b>Expect the rows about 25 to 45 minutes after the event.</b></div>
+        <div class="hp"><b>If you want to stitch your own API calls later, set X-SFDC-REQUEST-ID on the request. Use a 32-character trace id, or a 22-character id.</b></div>
+      </div>
+    </div>
+<h3 class="part">Storage is the record. Streaming is the notification.</h3>
+    <p class="sub">Real-time storage objects are a different family from the objects that end in <code>EventLog</code>. Many of them are big objects. A big-object query has to filter on <code>EventDate</code>, or on <code>EventDate</code> plus <code>EventIdentifier</code>. Filter to the person in your own app after that. Sort there too. Do not rely on <code>ORDER BY</code>. ReportEvent can also filter on <code>UserId</code>, and that filter is still in beta.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Who signed in</span><h3>LoginEvent, LogoutEvent, and LoginAsEvent</h3><p>Login storage is on by default and is documented for up to 10 years. Use it for source IP, login status, and the session. LogoutEvent closes the visit. LoginAsEvent records an administrator logging in as someone else. <code>LoginKey</code> ties a login through logout or expiry. <code>SessionKey</code> is the session, and a new login creates a new one. Some token logins have a login key and a blank session key. Keep those rows, and fall back to the login key.</p></article>
+      <article class="uc"><span class="ql">What they touched</span><h3>Report, list view, URI, API, and file</h3><p>ReportEvent and ListViewEvent store by default. ApiEvent, LightningUriEvent, UriEvent, and FileEventStore store only after you enable them. ApiEvent is inbound SOAP, REST, and Bulk. An Apex callout is not an ApiEvent. It is the Event Log File type <code>ApexCallout</code>. A FileEvent policy does not fire for a download from Salesforce Classic.</p></article>
+      <article class="uc"><span class="ql">Threat Detection</span><h3>The anomaly objects</h3><p>These are ordinary standard objects you can query with SOQL: Api Anomaly, Credential Stuffing, Report Anomaly, and Session Hijacking. Enable them in Event Manager, then read them in the Threat Detection app. Feedback on an event is how you teach the model which events you consider severe.</p></article>
+    </div>
+<h3 class="part">An API call can land in three different places</h3>
+    <p class="sub">People often say "the API log" and mean all three of these. Name the object in the write-up. If the sentence only says "ELO," nobody can check it, because that word gets used for more than one of these.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">Event Log File</span><b>EventType API, or RestApi</b><p>The API file includes <code>QUERY</code>, <code>ENTITY_NAME</code>, <code>ROWS_PROCESSED</code>, <code>USER_ID</code>, <code>LOGIN_KEY</code>, and <code>REQUEST_ID</code>. The REST API file adds <code>CONNECTED_APP_ID</code>, <code>METHOD</code>, and <code>STATUS_CODE</code>. Read the header of the file you downloaded. Each event type has its own columns.</p></article>
+      <article class="fact"><span class="tag">Event Log Object</span><b>UniqueQueryEventLog</b><p><code>QueryIdentifier</code> is the text people usually want. Join it to the API file on <code>RequestIdentifier</code>, which is the same value as <code>REQUEST_ID</code> in the CSV. <code>LoginKey</code> and <code>SessionKey</code> tie it to the visit.</p></article>
+      <article class="fact"><span class="tag">Real-time storage</span><b>ApiEvent</b><p>This is the inbound API event, and only after storage is enabled. Fields include the query, the operation, the connected app, the entities, and the rows. Because it is a big object, query a time range and filter to the user in your app.</p></article>
+    </div>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="retention">
+  <div class="sc">
+    <p class="kicker">Retention</p>
+    <h2>How long each log actually keeps</h2>
+    <p class="sub">Shield being licensed does not give you the same history in all three places. Pick the log by how far back the question goes, and remember that none of them backfill a period when they were off.</p>
+    <h3 class="part">Event Log Objects, for the last 30 days</h3>
+    <p class="sub">These are the records you query with SOQL. Logins, API calls, report exports, and file transfers are here, along with many of the other file types, though not every one. On Hyperforce they are the fastest way to look at recent activity, and a downstream tool can query them directly. A 90-day review still needs the daily files for months two and three.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">Once the objects are live</span><b>30 days, including the days before go-live</b><p>Salesforce documents that Event Log Objects hold up to 30 days, and that 30 days of history are available on the go-live date. You do not wait a month for the first lookback. After that, it is a rolling 30 days. Government Cloud and first-party orgs do not have these objects.</p></article>
+      <article class="fact"><span class="tag">How you use them</span><b>Start here for a recent question</b><p>One query covers at most 15 days, so two pulls cover the month. Rows show up about 25 to 45 minutes after the event. They are a good feed for an investigation that is still inside the month. They are not the archive for a quarter, and they are not a substitute for a SIEM that needs the event as it happens.</p></article>
+    </div>
+    <h3 class="part">Event Log Files, when you need longer than 30 days</h3>
+    <p class="sub">These are the CSVs behind <code>EventLogFile</code>. You retrieve them through the API and parse them. Customers still download them because the objects stop at 30 days, and because some event types exist only as files. Nothing in the file is written for a day before generation and retention were both on.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">What to turn on</span><b>Retain event log files</b><p>In Setup, open Event Monitoring Settings and turn on Retain event log files. Salesforce Help describes paid Event Log Files as 30 days until that setting is on, and up to one year after it is on. The REST guide describes a Shield or Event Monitoring add-on org as keeping files for one year after <code>CreatedDate</code> unless someone changes it. Confirm the toggle, then read the oldest daily <code>LogDate</code>. Do not assume the year is there.</p></article>
+      <article class="fact"><span class="tag">Not retroactive</span><b>Retention starts when it is enabled</b><p>Turning Retain event log files on today does not create the files for last quarter. Help also says paid logs cannot be retrieved for a period before the contract start date. The honest window is the oldest daily <code>LogDate</code> you can query.</p></article>
+    </div>
+    <p class="fine">Sources: <a href="https://help.salesforce.com/s/articleView?id=000396295&amp;type=1">Event Monitoring FAQ</a> and <a href="https://developer.salesforce.com/docs/platform/api-rest/guide/using-resources-event-log-files.html">Using Event Monitoring</a>.</p>
+    <h3 class="part">Real-time events, for live monitoring and a shorter store</h3>
+    <p class="sub">You subscribe to these as they happen, through Pub/Sub, CometD, or Event Relay. Storage writes a record you can query later. The stream itself keeps events for up to three days and is not the archive. Storage is what the six-month figure refers to.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">Stored records</span><b>Up to 6 months, with two longer exceptions</b><p>Most real-time storage objects, including the big objects, are documented at up to 6 months. LoginEvent and IdentityVerificationEvent are documented at up to 10 years. Identity Verification storage is off until someone enables it. A Developer Edition org keeps one day.</p></article>
+      <article class="fact"><span class="tag">Not retroactive</span><b>Recording starts when storage is on</b><p>Login, Logout, Login As, Report, and List View store by default, so they can already cover a quarter if nobody turned them off. ApiEvent, the URI events, FileEventStore, Bulk API results, permission-set changes, and the Threat Detection events stay empty for any stretch when their storage switch was off. Enabling them now starts collection from that moment.</p></article>
+      <article class="fact"><span class="tag">What they are for</span><b>Alerts and a recent cross-check</b><p>Use the stream when something has to hear the event now: a SIEM, an alert, or a Transaction Security policy. Use storage when you want to query what was stored. Use the daily files when the question is older than the storage object can hold, or when that object's switch was off.</p></article>
+    </div>
+    <p class="fine">Source: <a href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_storage.htm&amp;type=5">Real-Time Event Monitoring Data Storage</a>.</p>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="review">
+  <div class="sc">
+    <p class="kicker">The review</p>
+    <h2>What a 90-day user review actually uses</h2>
+    <h3 class="part">You already have Shield</h3>
+    <p class="sub">This guide assumes the org is already licensed for Shield. You do not need to buy anything else. The logs still will not be there for the people doing the review until someone assigns access and turns on file generation, file retention, and real-time storage. Turn on streaming only when you have something listening.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">What the review is asking for</span><h3>One page for each person</h3><p>The security team wants the last three months, grouped by user. For each person, that means which records they opened, what they did, and what files or data left the org. Hand them one page per user, and keep the storage rows and the daily files behind it so the page can be checked.</p></article>
+      <article class="uc"><span class="ql">Where three months of history lives</span><h3>It depends on the question</h3><p>Who signed in, and which reports or list views they ran, can already be in real-time storage for the whole quarter. Which records they opened, and what data left the org, is a different set of event types. Storage for those is off unless someone turned it on, so months two and three of that evidence are in the daily files.</p></article>
+      <article class="uc"><span class="ql">Where the numbers come from</span><h3>Documented figures, then this org</h3><p>Retention, query limits, and how long a file takes to appear are the figures in Salesforce Help. When a behavior depends on how this org is set up, the guide says so and asks you to confirm it there.</p></article>
+    </div>
+    <p class="fine">The setup steps follow <a href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_quick_start.htm&amp;type=5">Quick Start: Event Monitoring</a>. Column lists for each file type are in the <a href="https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_eventlogfile_supportedeventtypes.htm">EventLogFile supported event types</a> reference.</p>
+<h3 class="part">The three questions to answer for each user</h3>
+    <p class="sub">Answer each question from a named event type, so someone else can open the same row. The two sections after this one say which objects you query, and which daily files you still download.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Records they opened</span><h3>Pages, reports, and queries</h3><p>URI and Lightning Page View show which pages they opened. The API and REST API files show the object, the query, and how many rows came back. Reports they ran, and list views they opened, come from ReportEvent and ListViewEvent when those storage switches stayed on.</p></article>
+      <article class="uc"><span class="ql">What they did</span><h3>Sign-in, changes, and automation</h3><p>Start with LoginEvent, LogoutEvent, and LoginAsEvent when those switches stayed on. Then look at API calls that created, updated, or deleted records. If automation is in scope, add Apex Execution and Flow Execution. Setup changes are not in these logs. Download Setup Audit Trail for the last 180 days and match those rows on username.</p></article>
+      <article class="uc"><span class="ql">What left the org</span><h3>Exports, files, and bulk reads</h3><p>Report Export is a Details Only report download, and it includes a row count. Formatted Report and XLSX Detail exports are on ReportEvent when that storage stayed on. Content Transfer covers file download, upload, and preview. Document Attachment Downloads is the older attachment path. Bulk API is the large extract.</p></article>
+    </div>
+    <p class="fine">Field history and Field Audit Trail tell you what changed on a record. They do not tell you who viewed it. Views, queries, and downloads are the event logs above.</p>
+<h3 class="part">Who signed in, and which reports or list views they ran</h3>
+    <p class="sub">Query the real-time storage objects. Do this only if those storage switches stayed on for the whole quarter. Login, Logout, Login As, Report, and List View store by default, so a Shield org often already has them. LoginEvent is kept for up to 10 years. LogoutEvent, LoginAsEvent, ReportEvent, and ListViewEvent are kept for up to 6 months. That default does not backfill days from before the switch was on. Open Event Manager, read each switch, and look at the oldest <code>EventDate</code> that comes back before you skip the daily files.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Confirm the five switches</b><p>In Setup, open Event Manager. Storage should be on for <code>LoginEvent</code>, <code>LogoutEvent</code>, <code>LoginAsEvent</code>, <code>ReportEvent</code>, and <code>ListViewEvent</code>. If one of them was off for part of the quarter, that object has no rows for the gap. Turning it on today does not fill those days in.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Query a date window, then filter to the person</b><p>These are big objects. Give the query both ends of <code>EventDate</code>, and do not add <code>ORDER BY</code>. Sort the rows in the sheet. Most of these objects cannot be filtered by user in SOQL, so bring the window back and filter to the person afterward. <code>ReportEvent</code> can also filter on <code>UserId</code>, and that filter is still in beta. The query below is the shape. If the full quarter times out, split it into smaller windows and append the results.</p>
+        <div class="q">SELECT EventDate, Username, SourceIp,
+  Status, LoginKey, SessionKey
+FROM LoginEvent
+WHERE EventDate &gt;= 2026-08-21T00:00:00.000Z
+  AND EventDate &lt;= 2026-11-19T23:59:59.000Z</div>
+        <p>Use the same shape for <code>LogoutEvent</code>, <code>LoginAsEvent</code>, <code>ReportEvent</code>, and <code>ListViewEvent</code>. On <code>ReportEvent</code>, read <code>Name</code>, <code>RowsProcessed</code>, and <code>QueriedEntities</code>. Salesforce's storage guide describes that object as report downloads and views as well as runs. On <code>ListViewEvent</code>, read <code>Name</code>, <code>QueriedEntities</code>, and <code>ListViewData</code>.</p>
+      </div></div>
+      <div class="stp"><span class="num">3</span><div><b>Skip the matching daily files when this query covers the quarter</b><p>You already have the rows. Download the daily Login, Logout, Login As, or Report file only for a stretch where that storage switch was off, and only if file generation and retention were on for that stretch. A Details Only report export is a separate event. It is covered in the next section.</p></div></div>
+    </div>
+<h3 class="part">Which records they opened, and what left the org</h3>
+    <p class="sub">The review also asks which records they opened and what data left the org. That evidence is in other event types. Storage for those is off until someone turns it on, and turning it on now does not fill in the last 90 days.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Pages they opened</span><h3>URI and Lightning Page View</h3><p><code>URI</code> is Salesforce Classic. <code>LightningPageView</code> is Lightning Experience. The storage objects are <code>UriEvent</code> and <code>LightningUriEvent</code>. Both stay empty for any stretch their switch was off.</p></article>
+      <article class="uc"><span class="ql">Queries they ran</span><h3>API, REST API, and Bulk API</h3><p>The daily <code>API</code>, <code>RestApi</code>, and <code>BulkApi</code> files show the object, the query, and how many rows came back. <code>ApiEvent</code> stores inbound SOAP, REST, and Bulk calls, and only after its switch is on. Apex callouts are not in <code>ApiEvent</code>.</p></article>
+      <article class="uc"><span class="ql">What left the org</span><h3>Exports, files, and bulk reads</h3><p><code>ReportExport</code> is a Details Only report download, and it includes a row count. Formatted Report and XLSX Detail exports are on the Report event, which you already have if <code>ReportEvent</code> storage stayed on. <code>ContentTransfer</code> covers file download, upload, and preview. <code>DocumentAttachmentDownloads</code> is the older attachment path. <code>BulkApi</code> is the large extract. <code>FileEventStore</code> covers files only if that switch was on.</p></article>
+    </div>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Use Event Log Objects for the last 30 days</b><p>On Hyperforce, these objects cover a lot of the same types, including the query text, but only for 30 days. Query <code>UriEventLog</code>, <code>LightningPageViewEventLog</code>, <code>RestApiEventLog</code>, <code>ReportExportEventLog</code>, <code>ContentTransferEventLog</code>, and <code>UniqueQueryEventLog</code>. <code>QueryIdentifier</code> on <code>UniqueQueryEventLog</code> is the SOQL, a report id, or a list view id. Keep each query inside 14 days, and pull the month as two windows. They do not hold months two and three.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Use the daily files for months two and three</b><p>Pages, queries, and downloads for that part of the quarter are in the daily Event Log Files, if file generation and retention were already on for the whole window. There is no file that already holds 90 days. Each <code>EventLogFile</code> row is one event type for one date. Download <code>URI</code>, <code>LightningPageView</code>, <code>API</code>, <code>RestApi</code>, <code>BulkApi</code>, <code>ReportExport</code>, <code>ContentTransfer</code>, and <code>DocumentAttachmentDownloads</code>. A day with no events of that type has no file. In Setup, open the Event Log File Browser, filter by type and date, and choose Download as CSV on the row. Or query the <code>LogFile</code> links and download them with the same session. The steps are in <a href="#pull">Pull and join</a>.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Turn the extra storage on for the next review</b><p>In Event Manager, enable storage for <code>ApiEvent</code>, <code>LightningUriEvent</code>, <code>UriEvent</code>, and <code>FileEventStore</code> if you want to query them next quarter. Enabling them today starts collection from now. It does not reconstruct this quarter.</p></div></div>
+    </div>
+<h3 class="part">Check how far back those daily files actually go</h3>
+    <p class="sub">A Shield org can keep Event Log Files for up to one year, which is long enough for the pages, queries, and downloads above. That only helps if generation was already on, and if Retain event log files was already on, for the whole window. Run the query below and read the oldest <code>LogDate</code> before you tell anyone months two and three are in the files.</p>
+    <div class="facts">
+      <article class="fact"><span class="tag">Pages, queries, and downloads</span><b>Daily Event Log Files</b><p>Filter to <code>Interval = 'Daily'</code>. Hourly files show up sooner, but they can leave rows out. If the oldest daily <code>LogDate</code> falls inside the quarter, start that part of the review on that date and say so. Salesforce does not backfill files for days when generation was off.</p></article>
+      <article class="fact"><span class="tag">Last 30 days only</span><b>Event Log Objects</b><p>On Hyperforce, use these for the same pages, queries, and downloads when you want them as records. <code>QueryIdentifier</code> holds the query text. Pull them in two windows of 14 days. They do not hold months two and three. For those months, the query text is the <code>QUERY</code> column on the daily API and REST API files.</p></article>
+      <article class="fact"><span class="tag">Sign-in, reports, list views</span><b>Real-time storage</b><p>Query <code>LoginEvent</code>, <code>LogoutEvent</code>, <code>LoginAsEvent</code>, <code>ReportEvent</code>, and <code>ListViewEvent</code> when those switches stayed on. <code>ApiEvent</code>, <code>UriEvent</code>, <code>LightningUriEvent</code>, and <code>FileEventStore</code> cover the quarter only if those switches were on the whole time. The live stream itself keeps events for three days. It is not the archive.</p></article>
+    </div>
+    <p class="fine">Run this before you download. It counts file index rows, about ninety files per type, not the rows inside each CSV. The count includes Login and Report even when you are going to query those from storage instead. If a type you do need to download is missing, either that activity was not logged, or retention was shortened below 90 days in Event Monitoring Settings.</p>
+    <div class="q">SELECT EventType, MIN(LogDate), MAX(LogDate), COUNT(Id)
+FROM EventLogFile
+WHERE Interval = 'Daily' AND LogDate = LAST_N_DAYS:90
+GROUP BY EventType</div>
+<h3 class="part">Which event types the page is built from</h3>
+    <p class="sub">Query the storage objects for sign-in, reports, and list views when they cover the quarter. Download daily files for pages, queries, and anything that left the org. The binder in the last section can pull that file set. If the index query above has no row for a file type, check the supported event types list, and check that generation and retention were on, before you read the gap as something the user did not do.</p>
+    <div class="ucs two">
+      <article class="uc"><span class="ql">Query these when storage stayed on</span><h3>Sign-in, reports, and list views</h3><p><code>LoginEvent</code>, <code>LogoutEvent</code>, <code>LoginAsEvent</code>, <code>ReportEvent</code>, and <code>ListViewEvent</code>. Download the daily <code>Login</code>, <code>Logout</code>, <code>LoginAs</code>, or <code>Report</code> file only for a stretch where that switch was off.</p></article>
+      <article class="uc"><span class="ql">EventType values to download</span><h3>Pages, queries, and downloads</h3><p>Use these exact values: <code>URI</code>, <code>LightningPageView</code>, <code>API</code>, <code>RestApi</code>, <code>BulkApi</code>, <code>ReportExport</code>, <code>ContentTransfer</code>, and <code>DocumentAttachmentDownloads</code>. Add <code>ApexExecution</code> and <code>FlowExecution</code> when the review includes automation. For the last 30 days on Hyperforce, the same activity is also on the Event Log Objects, including <code>UniqueQueryEventLog</code> for the query text.</p></article>
+      <article class="uc"><span class="ql">Who belongs on the main page</span><h3>Interactive users</h3><p>Group on the 18-character <code>USER_ID_DERIVED</code>. The files often also have a 15-character <code>USER_ID</code>, so normalize before you match a User record. Keep interactive <code>USER_TYPE</code> values in the review. Put Automated Process, Cloud Integration User, and the account that downloaded these files in an appendix. If someone used Login As, move that login key before you count the activity against the person they signed in as.</p></article>
+      <article class="uc"><span class="ql">Login As</span><h3>Two people on one row</h3><p>On a Login As file, <code>DELEGATED_USER_ID</code> and <code>DELEGATED_USER_NAME</code> are the person doing the impersonation. <code>USER_ID</code> is the account they entered. On <code>LoginAsEvent</code>, <code>DelegatedUsername</code> is that same admin, and <code>UserId</code> and <code>Username</code> are the account they entered. <code>SessionKey</code> on <code>LoginAsEvent</code> is usually blank, because the row is written before the session exists, so use <code>LoginKey</code>. Attribute the whole login key to the delegated user. Later page views, reports, and API calls on that key belong to the impersonator. The names are easy to swap, so log in as someone yourself once and read that row before you trust the mapping.</p></article>
+    </div>
+<h3 class="part">What to put on each user's page</h3>
+    <p class="sub">Ninety days of raw URI, Lightning, and API rows is the evidence behind the page, not the page itself. Summarize first. Sort people by report exports and file downloads, so the meeting starts with the users who moved data.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Who they are</b><p>Name, 18-character user id, user type, days they were active, login count, distinct source IPs, and every Login As session. Tie later events to that session by its login key, so an administrator's activity is not filed under the person they signed in as.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Records they opened</b><p>Counts by object or page, from URI, Lightning Page View, and the API entity. List the top pages and the reports they ran. For the last 30 days on Hyperforce, attach <code>QueryIdentifier</code> where the request id matches, so the page can show the actual query.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>What they changed</b><p>API creates, updates, and deletes. Apex and Flow if you included them. Setup changes come from the 180-day Setup Audit Trail download, matched on username. That trail sits beside the event logs. It is not one of them.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>What left the org</b><p>Each Report Export, with its row count and time. Each Content Transfer whose operation is a download or a preview, with the file name. Bulk API reads above the threshold you set for this review.</p></div></div>
+    </div>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="setup">
+  <div class="sc">
+    <p class="kicker">Turn it on</p>
+    <h2>Settings to confirm before you pull anything</h2>
+    <h3 class="part">Give access to the people who will look</h3>
+    <p class="sub">A Shield license on the contract does not give a user Event Monitoring. The quick start uses one permission set that covers the files, the Event Log Objects, the real-time events, and the Threat Detection app. Assign that set to each person who will run the review.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Assign Event Monitoring User</b><p>In Setup, open Permission Sets, open Event Monitoring User, and choose Manage Assignments. Add each investigator, and add any integration user that will query the logs. That permission set grants access to event log files, Event Log Objects, real-time events, and the Threat Detection app. If someone only needs to query the objects, View Event Log Object Data is the narrower permission.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Also give the CLI user API Enabled</b><p>A Salesforce CLI or Workbench extract needs the system permission API Enabled as well. Event Monitoring User on its own is not enough for those tools, and API Enabled on its own will not let them see the logs.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Give dashboard viewers analytics access</b><p>CRM Analytics has to be enabled in the org. Each person who opens an Event Monitoring analytics app needs the Event Monitoring Analytics Admin or Event Monitoring Analytics User permission set license, plus Event Monitoring User.</p></div></div>
+    </div>
+    <p class="fine">Source: <a href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_quick_start.htm&amp;type=5">Quick Start: Event Monitoring</a>. The Event Log Objects documentation also lists View Event Log Object Data on its own.</p>
+<h3 class="part">Confirm the Event Log File settings</h3>
+    <p class="sub">Go to Setup, then Event Monitoring Settings. Generate event log files is on by default with Shield. Open the page anyway. Retention and the analytics switch are easy to miss, and either one can make the review look empty.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Generate event log files</b><p>This is what creates the 70-plus event types as <code>EventLogFile</code> rows. Leave it on. Salesforce creates a file only when at least one event of that type happens in the hour or the day, so a missing file can simply mean nothing of that type occurred.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Retain event log files</b><p>Turn this on, then read the oldest daily <code>LogDate</code>. With the toggle on, the files can be kept for up to one year. If it was off for part of the quarter, that part of the quarter is not in the files. The <a href="#retention">retention section</a> has the two Salesforce descriptions of the default.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>View event log data in analytics apps</b><p>Turn this on before you create the Event Monitoring Analytics app. It is the switch that lets that app show file data in CRM Analytics.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>The other switches are optional</b><p>Delete event monitoring data is for a regulation that requires a manual delete. Enable Lightning Logger only if you have instrumented Lightning web components with the Custom Component Instrumentation API. Backup &amp; Recover can keep file data longer than a year if you already use it for that.</p></div></div>
+    </div>
+<h3 class="part">Turn on storage first, then streaming</h3>
+    <p class="sub">In Setup, open Event Manager. Each real-time event has its own storage switch and its own streaming switch. Storage is the record you can query later. Streaming is a live notification. For a review of what already happened, storage is the one that matters.</p>
+    <div class="two hd">
+      <div class="hcard">
+        <span class="bl">Enable Storage</span>
+        <div class="hq"><span class="ql">Turn this on for the events you will investigate</span><p>Storage writes the event into a Salesforce object you can query later. Salesforce recommends storage for all real-time events. Stored real-time events do not count against org data storage.</p></div>
+        <div class="hq"><span class="ql">If it was off during the period you care about</span><p>That object has no rows for the gap, and you cannot reconstruct them. Turn storage on now so the next quarter has a record. The Event Log Files can still cover the same time, on their own schedule.</p></div>
+      </div>
+      <div class="hcard dk">
+        <span class="bl">Enable Streaming</span>
+        <div class="hp"><b>Turn streaming on when a subscriber is ready to listen.</b></div>
+        <div class="hp"><b>That subscriber is a Pub/Sub API client, a CometD client, or an Event Relay.</b></div>
+        <div class="hp"><b>The bus keeps streaming events for up to three days. The record you keep is the storage object, or the Event Log File.</b></div>
+      </div>
+    </div>
+    <p class="fine">In Event Manager, open the dropdown beside the event and choose Enable Storage or Enable Streaming. The same controls exist in RealTimeEventSettings metadata. Streaming deliveries are capped at 50 million real-time events a day, and a notification can be missed. When the question is what already happened, query storage.</p>
+<h3 class="part">Some events are already being stored</h3>
+    <p class="sub">Check these in Event Manager before you treat a blank object as proof that nothing happened. A default can be changed, and an event that was never stored cannot be rebuilt from the real-time object later.</p>
+    <div class="mrows">
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/shield.svg" alt=""></span><b>Storage on by default</b></div>
+        <div class="mrt"><span class="ql">Already recording</span>ListViewEvent, LoginAsEvent, LoginEvent, LogoutEvent, and ReportEvent.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">Still open the toggle</span><b>Read it in Event Manager rather than assuming the default is still on.</b> LoginEvent and IdentityVerificationEvent are documented at up to 10 years. Most other storage objects are up to 6 months. A Developer Edition org keeps one day.</div>
+      </div>
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/platform.svg" alt=""></span><b>Storage off until you enable it</b></div>
+        <div class="mrt"><span class="ql">Off until you enable them</span>ApiEvent, LightningUriEvent, UriEvent, FileEventStore, BulkApiResultEventStore, and PermissionSetEventStore.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">Turn these on before the next review</span><b>ApiEvent is the record of inbound API calls.</b> FileEventStore is the file record. PermissionSetEventStore is the permission-change record. If they were off during this quarter, those objects will be empty for the gap.</div>
+      </div>
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/security.svg" alt=""></span><b>Threat Detection</b></div>
+        <div class="mrt"><span class="ql">Also off until you enable them</span>Report Anomaly, Session Hijacking, Guest User Anomaly, Login Anomaly, and Credential Stuffing.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">Then make the app visible</span><b>Enable storage and streaming for those events, then assign the Threat Detection app.</b> App visibility is a separate step in App Manager and tab settings. The tabs include the anomaly stores and Threat Detection Feedback.</div>
+      </div>
+    </div>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="dashboards">
+  <div class="sc">
+    <p class="kicker">Dashboards</p>
+    <h2>Dashboards Salesforce already ships</h2>
+    <h3 class="part">Two analytics apps, reading different logs</h3>
+    <p class="sub">Both ship with Event Monitoring, and they do not read the same data. Create the one that matches the question, and give analytics access to every person who will open it. A dashboard is for exploring. The review packet is still the per-user page plus the CSVs.</p>
+    <div class="mrows">
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/shield.svg" alt=""></span><b>Event Monitoring Analytics</b></div>
+        <div class="mrt"><span class="ql">What it reads</span>Event Log Files, after “View event log data in analytics apps” is on.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">When to open it</span><b>When you want the long view.</b> It charts logins, reports, report downloads, files, API, REST, Lightning, page views, and login-as. My Trust joins those datasets by user id, but only if you included every dataset in the setup wizard, and that choice consumes CRM Analytics rows.</div>
+      </div>
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/platform.svg" alt=""></span><b>Event Log Objects Analytics</b></div>
+        <div class="mrt"><span class="ql">What it reads</span>Event Log Objects, from the template named Event Monitoring Event Log Objects Analytics.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">When to open it</span><b>When you want the last 30 days already charted.</b> It has three dashboards: Threats &amp; Access, Performance &amp; Health, and User Behavior &amp; Adoption.</div>
+      </div>
+      <div class="mrow">
+        <div class="mrh"><span class="tile product"><img src="assets/icons/security.svg" alt=""></span><b>A blank dashboard</b></div>
+        <div class="mrt"><span class="ql">What it reads</span>One Event Log Object at a time, through Salesforce Direct.</div>
+        <div class="mra">→</div>
+        <div class="mrf"><span class="ql">When to use it</span><b>When you want to see QueryIdentifier this afternoon.</b> In Analytics Studio, create a dashboard, choose Salesforce Object, and search for “event log.” Open Unique Query Event Log. That proves the object exists. Exporting the table is awkward, so use the CLI when you need a file. Keep the number of Direct panels modest. Those queries time out when a dashboard asks for too much at once.</div>
+      </div>
+    </div>
+<h3 class="part">Open these four dashboards first</h3>
+    <p class="sub">The Event Monitoring Analytics app has a dashboard for each major file type. Look at these four before you build anything custom. They answer the questions a security review usually starts with.</p>
+    <div class="ucs four">
+      <article class="uc"><span class="ql">User Logins</span><h3>Who signed in</h3><p>Who signed in, from where, and with which client. This is the first place to look when you are trying to place a person in the org.</p></article>
+      <article class="uc"><span class="ql">Reports</span><h3>Which reports they ran</h3><p>Who ran which report, and which reports are slow. A run is not the same thing as a download.</p></article>
+      <article class="uc"><span class="ql">Report Downloads</span><h3>Who exported a report</h3><p>Who downloaded a report, and from which client. This is the dashboard for data that left through the report UI.</p></article>
+      <article class="uc"><span class="ql">Files</span><h3>Downloads, uploads, and previews</h3><p>Content Transfer: who downloaded a file, who uploaded one, and who previewed one.</p></article>
+    </div>
+    <p class="fine" style="margin-top:16px">The app also includes API, RestAPI, Apex Executions, Lightning Adoption, Lightning Performance, Page Views (URIs), Login-As, Dashboards, Analytics Adoption, Visualforce Requests, Setup Audit Trail, and My Trust. Some datasets do not have a dashboard of their own: Bulk API, Apex Callout, Apex REST, Apex SOAP, Apex Trigger, and Apex Unexpected Exception. The list is <a href="https://help.salesforce.com/s/articleView?id=analytics.bi_app_admin_wave_dashboards.htm&amp;type=5">Event Monitoring Analytics App Prebuilt Dashboards</a>.</p>
+<h3 class="part">The Event Log Objects app has three dashboards</h3>
+    <p class="sub">From the App Launcher, open Analytics Studio, create an app, and search for “Event Monitoring Event Log Objects Analytics.” Create it once the org is on Hyperforce and the Event Log Objects are queryable. These charts cover about the last 30 days, not the quarter.</p>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Security</span><h3>Threats &amp; Access</h3><p>Credential stuffing, session hijacking, high-risk activity, signs that data may have left, and authentication patterns. Use this when the question is who to look at this morning.</p></article>
+      <article class="uc"><span class="ql">Platform</span><h3>Performance &amp; Health</h3><p>Slow Lightning pages, Apex that throws, API calls that drag, and latency. Use this when the complaint is that the org felt broken and you need the transaction behind it.</p></article>
+      <article class="uc"><span class="ql">Adoption</span><h3>User Behavior &amp; Adoption</h3><p>Which features people actually open, and where a path stalls. Use this for a training or adoption question. Use Threats &amp; Access for an incident.</p></article>
+    </div>
+    <p class="fine">The guide is <a href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_em_elo_dashboards.htm&amp;type=5">Event Log Objects Analytics</a>.</p>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="pull">
+  <div class="sc">
+    <p class="kicker">Pull and join</p>
+    <h2>Get the rows out, then group them by user</h2>
+    <h3 class="part">Four ways to get the data out</h3>
+    <p class="sub">Sign-in, reports, and list views come from the storage query in the review section, when those switches stayed on. The daily-file step below is for pages, queries, and data that left the org. A chart is enough to see whether the data is there. A CSV is what you keep for the review packet.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>CRM Analytics, when you want to look quickly</b><p>Create a blank dashboard, choose Salesforce Object, search for “event log,” open Unique Query Event Log, and add QueryIdentifier. This is a good way to prove the object exists. It is a poor way to take a file home.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Salesforce CLI, when you want a CSV</b><p>Install the CLI, run <code>sf org login web</code>, then <code>sf data query</code> with <code>--result-format csv</code>. Use an alias whose user has Event Monitoring User and API Enabled. Keep each Event Log Object query inside 14 days so it stays under the 15-day limit.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Workbench, when you want a Bulk CSV</b><p>Query UniqueQueryEventLog, check that the rows look right, then choose Bulk CSV. Remove the count field Workbench adds. Filter by user, or by a window of 14 days or fewer, so the job finishes.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>Daily files for pages, queries, and downloads</b><p>Skip Login, Logout, Login As, and Report when the storage query in the review already covers the quarter. Download <code>URI</code>, <code>LightningPageView</code>, <code>API</code>, <code>RestApi</code>, <code>BulkApi</code>, <code>ReportExport</code>, <code>ContentTransfer</code>, and <code>DocumentAttachmentDownloads</code>. There is still no file that holds 90 days of one type. Query <code>Id, EventType, LogDate, Interval, Sequence, CreatedDate, LogFile</code> with <code>Interval = 'Daily'</code> and those event types. Each row is one CSV: one event type for one date. A day with no events of that type has no file. In Setup, open the Event Log File Browser, filter by type and date, and choose Download as CSV on the row. Or download each <code>LogFile</code> URL with the same session. If two rows share an event type and a log date, keep the one with the later <code>CreatedDate</code>. The analytics app is the on-screen way to look before you download.</p></div></div>
+    </div>
+<h3 class="part">Queries you can copy, then narrow</h3>
+    <div class="ucs two">
+      <article class="uc"><span class="ql">Query text for the last 14 days</span><div class="q">SELECT Id, RequestIdentifier, SessionKey,
+  LoginKey, UserId, QueryType, QueryIdentifier
+FROM UniqueQueryEventLog
+WHERE Timestamp &gt;= 2026-11-05T00:00:00.000Z
+  AND Timestamp &lt;= 2026-11-18T23:59:59.000Z</div></article>
+      <article class="uc"><span class="ql">Who exported the most rows, using the documented pattern</span><div class="q">SELECT UserIdentifier, SUM(RowCount)
+FROM ReportEventLog
+WHERE Origin = 'ReportExported'
+  AND DAY_ONLY(Timestamp) &gt; LAST_N_DAYS:10
+GROUP BY UserIdentifier
+ORDER BY SUM(RowCount) DESC</div></article>
+      <article class="uc"><span class="ql">Which daily files exist for the last week</span><div class="q">SELECT Id, EventType, LogDate, LogFile, CreatedDate
+FROM EventLogFile
+WHERE Interval = 'Daily'
+  AND LogDate = LAST_N_DAYS:7
+  AND EventType IN ('URI','LightningPageView','API',
+    'RestApi','BulkApi','ReportExport',
+    'ContentTransfer','DocumentAttachmentDownloads')</div></article>
+      <article class="uc"><span class="ql">Logins for a single day, from real-time storage</span><div class="q">SELECT EventDate, Username, SourceIp,
+  Status, LoginKey, SessionKey
+FROM LoginEvent
+WHERE EventDate &gt;= 2026-11-19T00:00:00.000Z
+  AND EventDate &lt;= 2026-11-19T23:59:59.000Z</div><p style="margin-top:8px">This is the one-day version of the sign-in query in the review. LoginEvent storage is on by default. Give the query both ends of the window, and do not add ORDER BY. Sort the rows in your app. Use the same shape for LogoutEvent, LoginAsEvent, ReportEvent, and ListViewEvent. ApiEvent needs its storage switch turned on, and a big-object query can filter on EventDate and EventIdentifier.</p></article>
+    </div>
+<h3 class="part">How a row in one file becomes the same visit in another</h3>
+    <p class="sub">Do this in a spreadsheet. Excel or Google Sheets is enough for one person on one day. Paste the CSVs into one sheet, add a column that says which file each row came from, and filter on the login key. There is no SOQL query that returns the visit, and Setup has no screen that stacks the files for you. A whole quarter, for every user, is the binder later in this guide. The sheet is how you follow one visit by hand.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Paste the CSVs into one sheet, and add an event_type column</b><p>Open a blank workbook. For each file, insert a column named <code>event_type</code> and fill every row with that file's type before you paste it: <code>Login</code>, <code>LightningPageView</code>, <code>Report</code>, <code>ReportExport</code>, <code>RestApi</code>, and so on. Then paste the rows under the previous file, so the headers line up. Once the rows are mixed, the event type is the only way to tell a login from a page view or an export. Use <code>USER_ID_DERIVED</code> when the file has it. A file often also has a 15-character <code>USER_ID</code>. Expand that to 18 characters before you match a User record.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Rename the key columns so both kinds of export match</b><p>CSV headers are uppercase. An Event Log Object export uses camel case. Rename both onto the same names before you filter: <code>USER_ID_DERIVED</code> or <code>UserId</code> to <code>user_id</code>, <code>LOGIN_KEY</code> or <code>LoginKey</code> to <code>login_key</code>, <code>SESSION_KEY</code> or <code>SessionKey</code> to <code>session_key</code>, <code>REQUEST_ID</code> or <code>RequestIdentifier</code> to <code>request_id</code>, and <code>TIMESTAMP_DERIVED</code> or <code>Timestamp</code> to <code>timestamp</code>. If two rows share an event type, a request id, and a timestamp, keep one. If two files share a log date, keep the file with the later <code>CreatedDate</code>.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Filter to one login key. That filtered set is the visit.</b><p>Turn on the filter. If the login row is Login As, the person who owns the visit is <code>DELEGATED_USER_ID</code>, the person who signed in. <code>USER_ID</code> on that row is the account they entered. Copy the <code>login_key</code> from the Login row and filter the sheet to that value. Sort by <code>timestamp</code>. Every page view, report, export, and API call still showing is the same visit. Filter on the login key alone. A token login can have a login key and a blank session key, and those rows still belong on the visit. Look at <code>session_key</code> only when that one login key contains two populated session keys and you need to say they were two clients.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>Use XLOOKUP on the request id to attach the query text</b><p>Inside the filtered visit, an API or REST row and a UniqueQueryEventLog row are the same call when <code>request_id</code> matches. In Excel or Sheets, <code>XLOOKUP</code> the API row's request id against the query rows and bring back <code>QueryIdentifier</code>. That is the SOQL. A report export usually has no query text. Find the Report row with the same login key and a timestamp a minute or so earlier. That pair is the run and the download. A shared timestamp by itself is not enough to call two rows the same call.</p></div></div>
+    </div>
+    <p class="fine">A row with a user id and no login key still belongs to that person. Leave it in the sheet and out of the login-key filter. You can count it. You cannot say it happened in a particular visit. The example below is what the filtered sheet should show.</p>
+<h3 class="part">A worked example: one export, followed across the logs</h3>
+    <p class="sub">Jordan is a made-up user, so you can see how the keys line up. Only write a sentence like this about a real person after the same keys agree in the files you downloaded. The label on each row is the object you would open.</p>
+    <div class="timeline">
+      <div class="tl"><span class="when">08:14</span><b>LoginKey LK1</b><span>Jordan signs in from a known browser and source IP. There is no logout yet, and there is no Login As row, so the person on the later rows is Jordan.</span></div>
+      <div class="tl"><span class="when">08:16</span><b>Same login key</b><span>A Lightning page view lands on an Account. The page view and the export that follows are the same visit, because they share the login key.</span></div>
+      <div class="tl"><span class="when">08:22</span><b>Report run</b><span>ReportEventLog shows a contact report of about 12,000 rows. This is the run. The rows have not left the org yet.</span></div>
+      <div class="tl"><span class="when">08:23</span><b>Report export</b><span>ReportExport, still on login key LK1. This is the moment the rows left through the report UI.</span></div>
+      <div class="tl"><span class="when">08:23</span><b>Request R1</b><span>A REST API row and a UniqueQueryEventLog row share RequestIdentifier R1. QueryIdentifier is the SOQL. If the call came through an API, the connected app names the integration.</span></div>
+      <div class="tl"><span class="when">08:24</span><b>Policy outcome</b><span>TransactionSecurityEventLog has no row for this request. The accurate sentence is that no policy decision was logged. That is different from saying a policy allowed it.</span></div>
+    </div>
+<h3 class="part">A quiet log is still a finding</h3>
+    <p class="sub">An empty result is easy to read as "nothing happened." Often it means the event was recorded somewhere else, or that your own investigation is what you are looking at. Say which of those it is.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Your own investigation shows up in the log</b><p>Querying <code>EventLogFile</code> or an Event Log Object with the CLI writes a login, and an API row, for the investigator. A query of <code>Organization</code> at the start of a session is a connection check, not a business query. Set both aside, keyed by the investigator's username and by the CLI connected app you see in that org.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>An External Client App can look quieter than a person</b><p>Confirm this in the org you are reviewing. In Shield testing, a path that uses an External Client App token has produced a LoginEvent and no ApiEvent for the query itself. The gateway ran as the cloud integration user, and the connected app was blank. An empty ApiEvent list is not proof that nothing ran. Still check login, UniqueQueryEventLog, and the daily API file.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Some activity never lands where you expect</b><p>ApiEvent records inbound API calls. An Apex callout is <code>ApexCallout</code> or Named Credential. A FileEvent policy does not fire for a download from Salesforce Classic. An empty Transaction Security file means no decision was logged.</p></div></div>
+      <div class="stp"><span class="num">4</span><div><b>Storage that was off leaves a blank object</b><p>Say "ApiEvent storage was disabled for this period." The daily REST API file can still contain the call. Name the framework that actually held the fact, and say "not in this extract" when a day or a type was never loaded.</p></div></div>
+    </div>
+<h3 class="part">Parse the file as a real CSV</h3>
+    <div class="ucs">
+      <article class="uc"><span class="ql">Do not split on commas</span><h3>Use a CSV parser</h3><p>Fields are quoted, and queries contain commas. Salesforce documents that a value with special characters can be wrapped in three quote marks, so a parser can find the field boundary. Splitting the line on commas will invent columns that are not there.</p></article>
+      <article class="uc"><span class="ql">One row, one event</span><h3>Dedupe, then parse the time</h3><p>Key a row by event type, request id, and timestamp. Parse <code>TIMESTAMP_DERIVED</code> when you want a real datetime. The compact <code>TIMESTAMP</code> is a string of digits. When two files share a log date, keep the one with the latest <code>CreatedDate</code>.</p></article>
+      <article class="uc"><span class="ql">Columns change by type</span><h3>Read the header of each file</h3><p>Load the supported event types page, or read the header, and do not guess a column name. <code>QUERY</code> on an API file and <code>QueryIdentifier</code> on UniqueQueryEventLog are the fields that hold query text. Report export row counts live on the report objects, not on the API file.</p></article>
+    </div>
+    <p class="fine">Build the timeline in code. Sort by user, then by login key, then by time. Attach every row that shares a request id to the API or report row it belongs to. The written story is a pass over that grouping. It is not a model reading the raw files and filling in the gaps.</p>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="app">
+  <div class="sc">
+    <p class="kicker">Build the binder</p>
+    <h2>Let the code join the logs. Let the model write the page.</h2>
+    <p class="sub">You can ask an agent to build a local, read-only app for this review. Be specific about the split of work. If you ask a model to read the raw CSVs and explain the quarter, it will smooth over days that are missing. Have the code group the rows first. Then ask the model to write each user's page from that grouping, and only from that grouping.</p>
+    <div class="steps">
+      <div class="stp"><span class="num">1</span><div><b>Collect the quarter, and do not write anything back</b><p>Download the daily Event Log Files for the event types on the review list, for <code>LAST_N_DAYS:90</code>. Then pull UniqueQueryEventLog in two chunks of 14 days, covering the most recent 30 days. Leave ApiEvent and FileEventStore out unless storage was on for the whole quarter. The app should be read-only. No inserts, updates, or deletes in the org.</p></div></div>
+      <div class="stp"><span class="num">2</span><div><b>Group by the 18-character user id</b><p>Normalize <code>USER_ID</code> and <code>USER_ID_DERIVED</code> before you group. On Login As, the delegated user is the person doing the impersonation. Attribute that login key to them, and name <code>USER_ID</code> as the account they entered. Put the account that downloaded the files, Automated Process, and Cloud Integration User in an appendix.</p></div></div>
+      <div class="stp"><span class="num">3</span><div><b>Write one page, with four headings</b><p>Who they are, records they opened, what they changed, and what left the org. Include counts, the top rows, and a timestamp on every export and download. If a day or an event type is missing, the page should say "not in this extract" and give the oldest LogDate that was actually loaded.</p></div></div>
+    </div>
+<h3 class="part">Prompts you can paste</h3>
+    <p class="sub">The first prompt builds the app. The second asks for one user's page after the grouping exists. Keep the limits in the prompt. A shorter prompt will drop them.</p>
+    <div class="xt" style="grid-template-columns:1.4fr .8fr">
+      <article class="xtl"><b>Build the 90-day binder</b><span>Build a read-only local app for a Shield org. The review is individual user activity for the last 90 days, grouped by user: records they opened, actions they took, and files or data they downloaded. Download daily EventLogFile CSVs for Login, Logout, LoginAs, URI, LightningPageView, Report, ReportExport, ContentTransfer, DocumentAttachmentDownloads, API, RestApi, and BulkApi. Remove duplicate rows using request id, event type, and timestamp. Event Log Objects only cover 30 days. Pull UniqueQueryEventLog in two chunks of 14 days, and attach QueryIdentifier when the request id matches. Do not treat ApiEvent or FileEventStore as complete for the quarter unless storage was enabled the whole time. Group on the 18-character user id. On Login As, the delegated user is the person doing the impersonation. Attribute that login key to them, and name USER_ID as the account they entered. Put the extract user and automated users in an appendix. Each user page has four headings and only facts from rows that were loaded. If the oldest LogDate falls inside the quarter, say so on the page. Do not insert, update, or delete anything in the org.</span></article>
+      <article class="xtl"><b>Then ask for one user</b><span>Write the page for this user from the grouping the app already built. Lead with exports and downloads. Then cover records they opened and API changes they made. For every export, download, and write, cite the event type and the timestamp, and name which framework the row came from. Leave out anything the grouping does not contain. If a day is missing, say it is not in this extract.</span></article>
+    </div>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide cb" id="docs">
+  <div class="sc">
+    <p class="kicker">Documentation</p>
+    <h2>Salesforce pages this guide follows</h2>
+    <p class="sub">These are the Help and developer pages behind the retention numbers, the query limits, and the event-type names used above. Open the event-type reference when a file comes back with columns you have not seen before.</p>
+    <div class="docs">
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_overview.htm&amp;type=5"><span>Start</span><b>Event Monitoring overview</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_quick_start.htm&amp;type=5"><span>Setup</span><b>Quick Start: Event Monitoring</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.event_monitoring_monitor_events_with_event_manager.htm&amp;type=5"><span>Storage and streaming</span><b>Manage events with Event Manager</b></a>
+      <a class="doc" href="https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_eventlogfile_supportedeventtypes.htm"><span>Every file type and its columns</span><b>EventLogFile supported event types</b></a>
+      <a class="doc" href="https://developer.salesforce.com/docs/platform/api-rest/guide/using-resources-event-log-files.html"><span>Download, retention, hourly versus daily</span><b>Using Event Monitoring</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=005229030&amp;type=1"><span>Data that left the org</span><b>Log analysis guide: investigating data exfiltration</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_em_event_log_objects.htm&amp;type=5"><span>Every Event Log Object</span><b>Store and Query Log Data with Event Log Objects</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.elo_best_practices.htm&amp;type=5"><span>15-day window and SOQL limits</span><b>Event Log Object best practices</b></a>
+      <a class="doc" href="https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_uniquequeryeventlog.htm"><span>QueryIdentifier</span><b>UniqueQueryEventLog</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_storage.htm&amp;type=5"><span>Big objects and retention</span><b>Real-Time Event Monitoring data storage</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_streaming.htm&amp;type=5"><span>Pub/Sub and the three-day bus</span><b>Real-Time Event Monitoring data streaming</b></a>
+      <a class="doc" href="https://developer.salesforce.com/docs/atlas.en-us.platform_events.meta/platform_events/platform_events_objects_monitoring.htm"><span>Streaming object list</span><b>Real-Time Event Monitoring objects</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=analytics.bi_app_admin_wave_dashboards.htm&amp;type=5"><span>File dashboards</span><b>Event Monitoring Analytics app</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_em_elo_dashboards.htm&amp;type=5"><span>Threats, health, adoption</span><b>Event Log Objects Analytics</b></a>
+      <a class="doc" href="https://help.salesforce.com/s/articleView?id=xcloud.real_time_event_monitoring_considerations.htm&amp;type=5"><span>What each object is allowed to do</span><b>Considerations for using Event Monitoring</b></a>
+    </div>
+  </div>
+  <img class="logo" src="assets/salesforce-logo.png" alt="Salesforce">
+</section>
+<section class="slide thanks" id="thanks">
+  <img class="thanks-art" src="assets/thank-you.png" alt="Thank you">
+</section>
+</div>
+<script>
+(function(){
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.rail .step'));
+  var ids = steps.map(function(s){return s.getAttribute('data-go');});
+  var bar = document.getElementById('bar');
+  function go(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.scrollIntoView({behavior: 'auto', block: 'start'});
+    if(history.replaceState) history.replaceState(null, '', '#'+id);
+    mark(id);
+  }
+  function mark(id){
+    steps.forEach(function(step){
+      if(step.getAttribute('data-go')===id) step.setAttribute('aria-current','step');
+      else step.removeAttribute('aria-current');
+    });
+  }
+  function current(){
+    var y = window.scrollY + 140;
+    var hit = ids[0];
+    ids.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.getBoundingClientRect().top + window.scrollY <= y) hit = id;
+    });
+    return hit;
+  }
+  steps.forEach(function(step){
+    step.addEventListener('click', function(){ go(step.getAttribute('data-go')); });
+  });
+  addEventListener('scroll', function(){
+    var doc = document.documentElement;
+    var h = doc.scrollHeight - innerHeight;
+    bar.style.width = (h<=0 ? 100 : (scrollY / h * 100)) + '%';
+    mark(current());
+  }, {passive:true});
+  if(location.hash && document.getElementById(location.hash.replace('#',''))) go(location.hash.replace('#',''));
+  else mark('frameworks');
+})();
+</script>
+
+</body>
+</html>
