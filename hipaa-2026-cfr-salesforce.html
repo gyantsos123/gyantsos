@@ -133,12 +133,13 @@
 
   /* ── CFR card grid ──────────────────────────────────────────────────────── */
   .cfr-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 20px;
   }
 
   .cfr-card {
     --c: var(--accent);
     position: relative; overflow: hidden;
+    min-width: 0;
     display: flex; flex-direction: column;
     background: var(--bg-white);
     border: 1px solid var(--border);
@@ -170,7 +171,8 @@
   @media (hover: none) { .cfr-card { cursor: pointer; -webkit-tap-highlight-color: transparent; } }
   .cfr-bar { height: 4px; width: 100%; background: var(--c); position: relative; z-index: 1; }
 
-  .cfr-head { display: flex; align-items: center; gap: 13px; padding: 18px 22px 0; position: relative; z-index: 1; }
+  .cfr-head { display: flex; align-items: flex-start; gap: 13px; padding: 18px 22px 0; position: relative; z-index: 1; }
+  .cfr-head > div:last-child { min-width: 0; flex: 1; }
   .cfr-icon {
     width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
@@ -183,10 +185,24 @@
     font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
     color: var(--c); margin-top: 3px;
   }
+  .cfr-cites { display: flex; flex-direction: column; gap: 3px; margin-top: 7px; }
+  .cfr-cite {
+    font-size: 12px; font-weight: 800; color: var(--text-1); letter-spacing: -.01em; line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .cfr-cite em {
+    display: block; margin-top: 1px;
+    font-style: normal; font-weight: 800; color: var(--c);
+    font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .cite-note {
+    font-size: 12.5px; color: var(--text-2); line-height: 1.55;
+    margin: -8px 0 18px; max-width: 820px;
+  }
 
   .cfr-body { padding: 14px 22px 20px; position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; }
   .cfr-name { font-size: 20px; font-weight: 600; font-family: var(--font-brand); color: var(--text-1); line-height: 1.3; }
-  .cfr-desc { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-top: 9px; }
+  .cfr-desc { font-size: 13px; color: var(--text-2); line-height: 1.65; margin-top: 9px; overflow-wrap: break-word; }
 
   .cfr-reveal-hint {
     display: inline-flex; align-items: center; gap: 6px;
@@ -276,6 +292,7 @@
   .gap li::before {
     content: ''; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
   }
+  .gap .rule { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 800; color: var(--text-1); }
 
   /* ── Footer ─────────────────────────────────────────────────────────────── */
   .footer {
@@ -294,7 +311,7 @@
     .header-nav, .header-date { display: none; }
     .hero-title { font-size: 34px; }
     .stat-grid { grid-template-columns: 1fr 1fr; }
-    .cfr-grid, .gap ul { grid-template-columns: 1fr; }
+    .cfr-grid, .gap ul { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
@@ -343,17 +360,17 @@
         <div class="stat-tile" style="animation-delay:.1s">
           <div class="stat-label">The shift</div>
           <div class="stat-value">Required specs</div>
-          <div class="stat-sub">Addressable would end, with limited exceptions.</div>
+          <div class="stat-sub">Addressable would end, with limited exceptions. That choice is 45 CFR 164.306(d) today. The proposal folds it into 45 CFR 164.306(c).</div>
         </div>
         <div class="stat-tile" style="animation-delay:.15s">
           <div class="stat-label">Restore window</div>
           <div class="stat-value">72 hours</div>
-          <div class="stat-sub">Certain critical systems and data. The proposal's number.</div>
+          <div class="stat-sub">Certain critical systems and data. Proposed 45 CFR 164.308(a)(13)(ii)(D)(1).</div>
         </div>
         <div class="stat-tile" style="animation-delay:.2s">
           <div class="stat-label">Backup currency</div>
           <div class="stat-value">48 hours</div>
-          <div class="stat-sub">How current an ePHI copy would have to be.</div>
+          <div class="stat-sub">How current an ePHI copy would have to be. Proposed 45 CFR 164.312(i)(2)(i).</div>
         </div>
       </div>
     </section>
@@ -368,20 +385,22 @@
       </div>
     </div>
 
+    <p class="cite-note">The citation on each card is the paragraph in the January 6, 2025 proposed text. The proposal renumbers several safeguards, so that number is not always the section in force today. 45 CFR 164.306(d) is the paragraph in force today that distinguishes required and addressable specifications.</p>
+
     <div class="cfr-grid" id="cfrGrid"></div>
 
     <section class="gap">
       <h2>In the proposal, and <em>not a Salesforce setting.</em></h2>
       <p class="gap-lead">These would sit with your security program. Work Salesforce does inside its own infrastructure stays on Salesforce's side of the shared-responsibility model. It does not segment your network, scan your workstations, or write your risk analysis.</p>
       <ul>
-        <li>Anti-malware, removal of extraneous software, and disabling network ports according to your risk analysis.</li>
-        <li>Network segmentation.</li>
-        <li>Vulnerability scanning at least every 6 months, and penetration testing at least every 12 months. Health Check and Security Center do not run those tests.</li>
-        <li>The written risk analysis itself: the inventory, the threats, the vulnerabilities, and a risk level for each. A Health Check score is not that document.</li>
-        <li>A compliance audit at least every 12 months, and written policies, procedures, plans, and analyses.</li>
-        <li>A business associate's yearly written verification that it has deployed the technical safeguards, and notice within 24 hours if that associate activates its contingency plan.</li>
-        <li>Group health plans would put the safeguards into plan documents for their sponsors. That is a document change.</li>
-        <li>An AI tool that uses ePHI goes on the same inventory, under the same access and the same activity record. The proposal does not write a separate audit trail for AI.</li>
+        <li>Anti-malware, removal of extraneous software, and disabling network ports according to your risk analysis. <span class="rule">Proposed 45 CFR 164.312(c)(2)(i), (ii), and (iv)</span></li>
+        <li>Network segmentation. <span class="rule">Proposed 45 CFR 164.308(a)(10)(ii)(E) and 45 CFR 164.312(a)(2)(vi)</span></li>
+        <li>Vulnerability scanning at least every 6 months, and penetration testing at least every 12 months. Health Check and Security Center do not run those tests. <span class="rule">Proposed 45 CFR 164.312(h)(2)(i) and (h)(2)(iii)</span></li>
+        <li>The written risk analysis itself: the inventory, the threats, the vulnerabilities, and a risk level for each. A Health Check score is not that document. <span class="rule">Proposed 45 CFR 164.308(a)(2)</span></li>
+        <li>A compliance audit at least every 12 months, and written policies, procedures, plans, and analyses. <span class="rule">Proposed 45 CFR 164.308(a)(14) and 45 CFR 164.316(a)</span></li>
+        <li>A business associate's yearly written verification that it has deployed the technical safeguards, and notice within 24 hours if that associate activates its contingency plan. <span class="rule">Proposed 45 CFR 164.308(b)(2)(ii) and 45 CFR 164.314(a)(2)(i)(D)</span></li>
+        <li>Group health plans would put the safeguards into plan documents for their sponsors. That is a document change. <span class="rule">Proposed 45 CFR 164.314(b)(1) and (b)(2)(i)</span></li>
+        <li>An AI tool that uses ePHI goes on the same inventory, under the same access and the same activity record. The proposal does not write a separate audit trail for AI. <span class="rule">Proposed 45 CFR 164.308(a)(1), 164.312(a), and 164.312(d). No separate AI section.</span></li>
       </ul>
     </section>
 
@@ -442,13 +461,18 @@
       icon: ICON.dataDetect,
       name: 'Know where ePHI sits',
       desc: 'The proposal would require a technology asset inventory and a network map of how ePHI moves, updated at least every 12 months and when the environment changes. Salesforce is one system on that map.',
+      cites: [{ text: '45 CFR 164.308(a)(1)(ii)(A)–(C)', what: 'Inventory, map, review' }],
       groups: { included: ['classification'], addon: ['dataDetect', ['securityCenter', 'Classification across the Salesforce orgs you connect. Salesforce is still one system on your inventory.']] }
     },
     {
       code: 'Limit it', tag: 'Access', color: '#3a7bd5',
       icon: ICON.identity,
       name: 'Only the access you grant',
-      desc: 'Access control is already required. The proposal would remove the option to treat an implementation specification as addressable. Who may open ePHI is still a decision you sign.',
+      desc: 'Access control is already required. The proposal would remove the option in 45 CFR 164.306(d) to treat an implementation specification as addressable, by folding that paragraph into 45 CFR 164.306(c). Who may open ePHI is still a decision you sign.',
+      cites: [
+        { text: '45 CFR 164.308(a)(10)(ii)(B)', what: 'Who is granted access' },
+        { text: '45 CFR 164.312(a)(2)(vii)', what: 'Technical limit on that grant' }
+      ],
       groups: { included: ['access'], addon: ['whoSeesWhat'] }
     },
     {
@@ -456,6 +480,10 @@
       icon: ICON.identity,
       name: 'Multi-factor authentication',
       desc: 'The proposal would require MFA on technology assets in relevant electronic information systems, with limited exceptions. The Salesforce prompt covers user-interface logins. API users and integrations are part of the same design.',
+      cites: [
+        { text: '45 CFR 164.312(f)(2)(ii)', what: 'MFA' },
+        { text: '45 CFR 164.312(a)(2)(iv)', what: 'Automatic logoff' }
+      ],
       groups: { included: ['mfa', 'session'] }
     },
     {
@@ -463,13 +491,18 @@
       icon: ICON.encryption,
       name: 'ePHI stored, and ePHI moving',
       desc: 'The proposal would require encryption of ePHI at rest and in transit, using prevailing cryptographic standards, with limited exceptions. It does not name AES-256. Any exception is a written plan you keep.',
+      cites: [{ text: '45 CFR 164.312(b)(1)–(3)', what: 'At rest, in transit, exceptions' }],
       groups: { platform: ['tls'], addon: ['encryption'] }
     },
     {
       code: 'Watch it', tag: 'Activity', color: '#7b5ea7',
       icon: ICON.eventMonitoring,
       name: 'A record as the activity happens',
-      desc: 'The proposal would require a record of activity in systems that hold ePHI, written as it happens, and a written way to respond when it looks unauthorized. The incident-response plan stays yours.',
+      desc: 'The proposal would require a record of activity in systems that hold ePHI, written as it happens, and a written way to respond when it looks unauthorized. The incident-response plan in proposed 45 CFR 164.308(a)(12) stays yours.',
+      cites: [
+        { text: '45 CFR 164.312(d)(2)(ii)', what: 'Record as it happens' },
+        { text: '45 CFR 164.308(a)(7)', what: 'Review that record' }
+      ],
       groups: { included: ['loginHistory', 'setupAudit', 'fieldHistory'], addon: ['eventMonitoring', 'auditTrail'] }
     },
     {
@@ -477,13 +510,23 @@
       icon: ICON.backup,
       name: 'Restore what you marked critical',
       desc: 'The proposal would require written procedures to restore certain critical systems and data within 72 hours, a criticality order for the rest, and backup copies of ePHI no more than 48 hours older than the live data. Restores would be tested, with backup controls separated from the live systems. Seventy-two and forty-eight are the proposal\'s numbers.',
+      cites: [
+        { text: '45 CFR 164.308(a)(13)(ii)(D)(1)', what: 'Restore in 72 hours' },
+        { text: '45 CFR 164.308(a)(13)(ii)(A)', what: 'Criticality order' },
+        { text: '45 CFR 164.312(i)(2)(i)', what: 'Copy within 48 hours' },
+        { text: '45 CFR 164.312(i)(2)(iv)', what: 'Test the restore' }
+      ],
       groups: { platform: ['resilience'], addon: ['backup'] }
     },
     {
       code: 'Review it', tag: 'Review', color: '#8b7355',
       icon: ICON.securityCenter,
       name: 'A review you can show',
-      desc: 'The proposal would require a more specific written risk analysis, a compliance audit at least every 12 months, and a review and test of certain security measures at least every 12 months. Vulnerability scanning and penetration testing are in the proposal too. They are listed below, because they are not a Salesforce setup page.',
+      desc: 'The proposal would require a more specific written risk analysis, a compliance audit at least every 12 months, and a review and test of certain security measures at least every 12 months. Vulnerability scanning and penetration testing are in the proposal too, at 45 CFR 164.312(h)(2)(i) and (h)(2)(iii). They are listed below, because they are not a Salesforce setup page.',
+      cites: [
+        { text: '45 CFR 164.308(a)(2)', what: 'Risk analysis' },
+        { text: '45 CFR 164.308(a)(14)', what: 'Compliance audit' }
+      ],
       groups: { included: ['healthCheck'], addon: ['securityCenter'] }
     },
     {
@@ -491,6 +534,7 @@
       icon: ICON.auditTrail,
       name: 'Notice within 24 hours',
       desc: 'The proposal would require notice to certain other regulated entities within 24 hours when a workforce member\'s access to ePHI, or to certain systems, is changed or terminated. The notice is yours to send.',
+      cites: [{ text: '45 CFR 164.308(a)(9)(ii)(D)', what: 'Notice within 24 hours' }],
       groups: { included: ['deactivate', 'setupAudit'], addon: [['eventMonitoring', 'Can show activity around the access change. It does not send the 24-hour notice.']] }
     }
   ];
@@ -523,7 +567,8 @@
           <div class="cfr-icon">${r.icon}</div>
           <div>
             <div class="cfr-code">${r.code}</div>
-            <div class="cfr-tag">${r.tag}</div>
+            <div class="cfr-tag">${r.tag} · proposed</div>
+            <div class="cfr-cites">${(r.cites || []).map(c => `<div class="cfr-cite">${c.text}<em>${c.what}</em></div>`).join('')}</div>
           </div>
         </div>
         <div class="cfr-body">
