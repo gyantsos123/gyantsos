@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirm Salesforce Shield is recording events</title>
+  <style>
+    :root {
+      --ink: #16324f;
+      --muted: #5c738a;
+      --line: #d7e2ec;
+      --paper: #f4f7fa;
+      --card: #ffffff;
+      --navy: #0c3a66;
+      --teal: #0e7c86;
+      --amber: #8a5a12;
+      --amber-bg: #fbf3e4;
+      --code: #f7f1e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.55 "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 40px 24px 72px; }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    header p { margin: 0 0 10px; }
+    nav {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 22px 0 8px;
+    }
+    nav a { color: var(--teal); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    nav ol { margin: 8px 0 0; padding-left: 20px; }
+    h2 {
+      margin: 40px 0 12px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+    h3 { margin: 22px 0 8px; font-size: 16px; color: var(--navy); }
+    p { margin: 0 0 12px; }
+    ul, ol { margin: 0 0 12px; padding-left: 22px; }
+    li { margin: 4px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: #e7eef5;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code);
+      border: 1px solid #eadfce;
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 0 0 14px;
+    }
+    pre code { background: none; padding: 0; font-size: 13px; line-height: 1.45; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 0 16px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f8fbfd;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card h3 { margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--ink); }
+    .note {
+      background: var(--amber-bg);
+      border: 1px solid #ead7b0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 0 0 14px;
+    }
+    .steps { padding-left: 22px; }
+    .steps > li { margin: 0 0 16px; }
+    footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 720px) {
+      .pair { grid-template-columns: 1fr; }
+      main { padding: 24px 14px 48px; }
+      header h1 { font-size: 26px; }
+    }
+    @media print {
+      body { background: white; }
+      nav { break-after: avoid; }
+      pre, table, .card, .note { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Confirm Salesforce Shield is recording events</h1>
+      <p>The script and this guide are in <a href="https://github.com/gyantsos123/gyantsos/tree/main/shield-event-generator">gyantsos123/gyantsos</a>.</p>
+      <p><a href="https://gyantsos123.github.io/gyantsos/shield-event-generator/example-output.html">Open the example output</a>. That page is a real run, so you can see the report before you run anything.</p>
+      <p>Use this with <code>em_event_generator.py</code>. The script does not insert fake events. Salesforce creates the events when the script does real work in the org. You then compare what the script printed with what Event Monitoring stored.</p>
+    </header>
+
+    <nav>
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#two-places">Two places events show up</a></li>
+        <li><a href="#before">What you need before you run</a></li>
+        <li><a href="#run">Run it</a></li>
+        <li><a href="#does">What the script does in the org</a></li>
+        <li><a href="#output">How to read the script output</a></li>
+        <li><a href="#elo">Event Log Objects to expect</a></li>
+        <li><a href="#soql">SOQL to check the Event Log Objects</a></li>
+        <li><a href="#elf">Event Log Files to expect</a></li>
+        <li><a href="#done">A result you can trust</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="two-places">Two places events show up</h2>
+    <p>These are not the same thing.</p>
+    <div class="pair">
+      <article class="card">
+        <h3>Event Log Objects</h3>
+        <p>Real-time records you can query with SOQL: <code>ApiEvent</code>, <code>ReportEvent</code>, <code>ListViewEvent</code>, and the others below. They usually appear within a few minutes. This is what the script checks before it exits.</p>
+      </article>
+      <article class="card">
+        <h3>Event Log Files</h3>
+        <p>Hourly CSV files on the <code>EventLogFile</code> object. They are not available the moment the script finishes. Wait until the hourly file for that hour has been generated, typically within about an hour.</p>
+      </article>
+    </div>
+    <p>A third path, Real-Time Event Monitoring streaming, publishes the same real-time events to a subscriber. This script does not subscribe to the stream. It confirms the stored event objects. Streaming only helps if you already have a subscriber watching. Storage has to be on for the SOQL checks below to return rows.</p>
+
+    <h2 id="before">What you need before you run</h2>
+    <ul>
+      <li>A sandbox, or another non-production org, with Salesforce Shield or the Event Monitoring add-on.</li>
+      <li>In <strong>Setup → Event Manager</strong>, storage enabled for every event type you want to prove. Querying an event whose storage is off returns “entity type does not support query.” The activity still happened. There is just no stored row to read. At minimum, turn on storage for <strong>Api Event</strong>, <strong>Report Event</strong>, and <strong>List View Event</strong>. Also turn on <strong>Bulk API Result Event</strong>, <strong>File Event</strong>, and <strong>Permission Set Event</strong> if you want those in the real-time objects.</li>
+      <li>The Salesforce CLI (<code>sf</code>), logged in as a user who can call the REST API; query Account, Contact, Lead, Opportunity, Case, Task, and Report; run one report and open one list view; create and delete one Account, one small file, and one empty permission set, and assign that permission set to themselves; and read the stored events (<strong>View Real-Time Event Monitoring Data</strong>).</li>
+      <li>Python 3.9 or newer. No extra packages.</li>
+    </ul>
+
+    <h2 id="run">Run it</h2>
+    <ol class="steps">
+      <li>
+        Log in. This login itself is a real event. It is separate from the generator.
+        <pre><code>sf org login web --alias "Customer Org"</code></pre>
+      </li>
+      <li>
+        Open <code>em_event_generator.py</code> and set the alias to the one you just created.
+        <pre><code>TARGET_ORG = "Customer Org"</code></pre>
+        <p>The connected-app id in the line under that is a label from a demo org. You do not have to change it. The events your org stores will carry your own <code>ConnectedAppId</code>.</p>
+      </li>
+      <li>
+        From the folder that contains the script:
+        <pre><code>python3 em_event_generator.py</code></pre>
+        <p>The run takes several minutes. It waits and re-queries the event objects so rows that arrive a little late are included.</p>
+      </li>
+      <li>
+        Copy the run id from the first lines of output. It looks like <code>EMGEN20261010T195609Z</code>. Every query the script sends includes that id, and <code>ApiEvent.AdditionalInfo</code> stores it as <code>{"emgen":"EMGEN..."}</code>. That is how you separate this test from everyone else’s activity.
+      </li>
+    </ol>
+
+    <h2 id="does">What the script does in the org</h2>
+    <p>It queries Account, Contact, Lead, Opportunity, Case, Task, and User. It also runs a count, a <code>queryAll</code>, and a <code>queryMore</code> when an object has more than 200 rows. It runs one existing report, opens one list view, and runs a Bulk API 2.0 query of 30 Accounts. It uploads a tiny text file and downloads it. It creates an empty permission set, assigns it to the user you logged in as, then removes the assignment.</p>
+    <p>It then deletes the test account, the file, and the permission set. Those records go to the Recycle Bin. The names start with the run id, for example <code>EMGEN20261010T195609Z Event Generator</code>. Empty the Recycle Bin when you are done if you do not want them left there.</p>
+    <p>It does not log out, and it does not open Lightning or Classic. A Tooling API read is included on purpose. That call should not create an <code>ApiEvent</code>.</p>
+
+    <h2 id="output">How to read the script output</h2>
+    <p>The script prints three things, then writes a JSON file.</p>
+    <p><strong>While it runs,</strong> each action is <code>[ok]</code> or <code>[FAILED]</code>. A failed report or list view means that event will not be stored, usually because the user cannot run a report or the org has no list view. The login line is expected to say <code>[FAILED] login: not attempted</code>. The generator reuses the CLI session. It does not log in a second time.</p>
+    <p><strong>When it finishes,</strong> <code>Events this generator caused</code> is the list to trust. Each block has the time Salesforce stored (<code>EventDate</code>, in UTC and Eastern), the event object, the username, and a short description. You want <code>ApiEvent</code> rows whose query or additional info contains the run id, plus one <code>ReportEvent</code> and one <code>ListViewEvent</code>.</p>
+    <p><code>Other events stored in the same window</code> is activity in the same minutes that the script could not tag. <code>Verification queries against the event objects</code> is the script reading the event objects. Those reads are real API calls, so they create more <code>ApiEvent</code> rows. Their query text names <code>ApiEvent</code>, <code>ReportEvent</code>, and the other event objects. They are not the test activity.</p>
+    <h3>Coverage</h3>
+    <table>
+      <thead><tr><th>Line</th><th>Confident result</th></tr></thead>
+      <tbody>
+        <tr><td><code>received</code> ApiEvent Query, QueryAll, QueryMore, DeleteSoft</td><td>Stored</td></tr>
+        <tr><td><code>received</code> ReportEvent and ListViewEvent</td><td>Stored</td></tr>
+        <tr><td><code>not queryable in this org</code></td><td>Storage is off for that type in Event Manager. Turn it on and run again if you need that type.</td></tr>
+        <tr><td><code>not produced by the action</code> for LoginEvent and LogoutEvent</td><td>Expected. See the table of events the generator does not create.</td></tr>
+        <tr><td><code>received</code> Tooling API produced no ApiEvent</td><td>Expected. The Tooling call was invisible to <code>ApiEvent</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>The same report is written next to the script:</p>
+    <ul>
+      <li><code>emgen-latest.json</code> and <code>emgen-latest.html</code> — the most recent run</li>
+      <li><code>emgen-&lt;run id&gt;.json</code> and <code>emgen-&lt;run id&gt;.html</code> — that run, kept</li>
+    </ul>
+    <p>Open the JSON and use <code>runId</code>, <code>windowStart</code>, and <code>windowEnd</code> for the test window; <code>actions</code> for what the script attempted; <code>coverage</code> for the pass/fail list; <code>generatorEvents</code> for one object per stored event (<code>eventDate</code>, <code>type</code>, <code>summary</code>, and <code>fields</code>); and <code>queryErrors</code> for event objects that could not be queried.</p>
+    <div class="note">The script also writes <code>emgen-&lt;run id&gt;.html</code> next to the JSON. Open that file in a browser. It lists what the script did, the events Event Monitoring stored, and the coverage result. <code>emgen-latest.html</code> is the same report for the most recent run. <a href="https://gyantsos123.github.io/gyantsos/shield-event-generator/example-output.html">Open the example output</a> to see what that file looks like.</div>
+    <p>To read the same run again without sending more activity:</p>
+    <pre><code>python3 em_event_generator.py --verify-only</code></pre>
+
+    <h2 id="elo">Event Log Objects to expect</h2>
+    <p>These are queryable within minutes when storage is enabled. Times below are <code>EventDate</code>.</p>
+    <table>
+      <thead><tr><th>Object</th><th>What you should find</th><th>If it is missing</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>ApiEvent</code></td>
+          <td>Many rows. <code>Operation</code> is <code>Query</code>, <code>QueryAll</code>, <code>QueryMore</code>, or <code>DeleteSoft</code>. <code>ApiType</code> is <code>REST</code> or <code>Bulk API</code>. <code>Query</code> or <code>AdditionalInfo</code> contains the run id. Deletes are the test account, the file (<code>ContentDocument</code>), the permission-set assignment, and the permission set.</td>
+          <td>Storage for Api Event is off, or the CLI session is an External Client App JWT. That kind of session does not emit <code>ApiEvent</code>. Use <code>sf org login web</code>.</td>
+        </tr>
+        <tr>
+          <td><code>ReportEvent</code></td>
+          <td>One row for the report the script ran. <code>Operation</code> is a report run. <code>Name</code> is the report name.</td>
+          <td>The report call failed. Check the <code>[ok] report-run</code> line.</td>
+        </tr>
+        <tr>
+          <td><code>ListViewEvent</code></td>
+          <td>One row. <code>Name</code> is the list view. <code>QueriedEntities</code> is the object, usually Account.</td>
+          <td>The list-view call failed, or List View storage is off.</td>
+        </tr>
+        <tr>
+          <td><code>BulkApiResultEvent</code></td>
+          <td>The bulk result download, only after you enable storage.</td>
+          <td>Where storage is off, the query fails and the script says the object is not queryable. The bulk query is still on <code>ApiEvent</code> with <code>ApiType</code> = <code>Bulk API</code>.</td>
+        </tr>
+        <tr>
+          <td><code>FileEvent</code></td>
+          <td>The file download, only after you enable storage.</td>
+          <td>The upload and download still appear as <code>RestApi</code> in the hourly file, and the lookup appears on <code>ApiEvent</code>.</td>
+        </tr>
+        <tr>
+          <td><code>PermissionSetEvent</code></td>
+          <td>The assign and the unassign, only after you enable storage.</td>
+          <td>Deletes of the assignment and the permission set appear on <code>ApiEvent</code> as <code>DeleteSoft</code>. Creating the permission set is a REST write, which <code>ApiEvent</code> does not record as a query.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>Do not expect these from the generator</h3>
+    <table>
+      <thead><tr><th>Object</th><th>Why it will not be there</th></tr></thead>
+      <tbody>
+        <tr><td><code>LoginEvent</code></td><td>The generator does not log in. The earlier <code>sf org login web</code> does create one <code>LoginEvent</code>. Look for that login’s time, not the run id.</td></tr>
+        <tr><td><code>LogoutEvent</code></td><td>Logout is recorded when someone clicks <strong>Log Out</strong> in the Salesforce UI.</td></tr>
+        <tr><td><code>LightningUriEvent</code></td><td>Lightning Experience page views only.</td></tr>
+        <tr><td><code>UriEvent</code></td><td>Salesforce Classic page views only.</td></tr>
+        <tr><td><code>LoginAsEvent</code></td><td>An admin used Login As. This script does not.</td></tr>
+        <tr><td>Threat Detection events</td><td><code>ApiAnomalyEvent</code>, <code>ReportAnomalyEvent</code>, <code>CredentialStuffingEvent</code>, and <code>SessionHijackingEvent</code> are computed by Salesforce. A short test does not produce them.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="soql">SOQL to check the Event Log Objects</h2>
+    <p><code>ApiEvent</code>, <code>ReportEvent</code>, and <code>ListViewEvent</code> are big objects. The filter can use <code>EventDate</code> only (and <code>EventIdentifier</code> for a single row). <code>ORDER BY</code> is <code>EventDate DESC</code> only. A <code>WHERE</code> on <code>Query</code>, <code>Username</code>, or <code>AdditionalInfo</code> fails. Query the time window, then find the run id in the results.</p>
+    <p>Use the <code>windowStart</code> value from the JSON. The time below is an example.</p>
+    <pre><code>SELECT EventDate, Username, Operation, ApiType, QueriedEntities,
+       RowsProcessed, Query, AdditionalInfo, ConnectedAppId, OperationStatus
+FROM ApiEvent
+WHERE EventDate &gt;= 2026-10-10T19:56:00.000Z
+ORDER BY EventDate DESC
+LIMIT 200</code></pre>
+    <p>A test row has <code>Query</code> containing <code>EMGEN20261010T195609Z</code>, or <code>AdditionalInfo</code> equal to <code>{"emgen":"EMGEN20261010T195609Z"}</code>. Rows whose <code>Query</code> is <code>SELECT ... FROM ApiEvent</code> or <code>FROM ReportEvent</code> are the script checking its work. Set them aside.</p>
+    <pre><code>SELECT EventDate, Username, Name, Format, RowsProcessed, Operation
+FROM ReportEvent
+WHERE EventDate &gt;= 2026-10-10T19:56:00.000Z
+ORDER BY EventDate DESC
+LIMIT 50</code></pre>
+    <pre><code>SELECT EventDate, Username, Name, QueriedEntities, RowsProcessed
+FROM ListViewEvent
+WHERE EventDate &gt;= 2026-10-10T19:56:00.000Z
+ORDER BY EventDate DESC
+LIMIT 50</code></pre>
+    <p>Run the same pattern for <code>BulkApiResultEvent</code>, <code>FileEvent</code>, and <code>PermissionSetEvent</code> only after storage is on. If the object is off, Salesforce returns an error that the entity does not support query. That is a setup gap, not a failed test.</p>
+    <p>The login from <code>sf org login web</code>, if you want to see it:</p>
+    <pre><code>SELECT EventDate, Username, LoginType, Status, Application
+FROM LoginEvent
+WHERE EventDate = TODAY
+ORDER BY EventDate DESC
+LIMIT 20</code></pre>
+    <p><code>TODAY</code> is allowed on these objects. A filter on <code>Username</code> is not.</p>
+
+    <h2 id="elf">Event Log Files to expect</h2>
+    <p>Wait until the hourly file exists. <code>LogDate</code> is the day the activity happened. <code>Interval</code> is <code>Hourly</code> and <code>Sequence</code> is the hour.</p>
+    <pre><code>SELECT Id, EventType, LogDate, Interval, Sequence, LogFileLength
+FROM EventLogFile
+WHERE LogDate = TODAY
+AND Interval = 'Hourly'
+AND EventType IN ('RestApi', 'Report', 'BulkApi2', 'ContentTransfer')
+ORDER BY Sequence DESC</code></pre>
+    <p>Download <code>LogFile</code> for the hour you ran the script. In the CSV, search for the run id and for the URIs below.</p>
+    <table>
+      <thead><tr><th>EventType</th><th>What from this test belongs in that file</th><th>What you will not find there</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>RestApi</code></td>
+          <td>Each REST call: <code>/query</code>, <code>/queryAll</code>, <code>/composite</code>, <code>/analytics/reports/</code>, <code>/sobjects/.../listviews/</code>, <code>/jobs/query</code>, <code>/sobjects/Account</code>, <code>/sobjects/ContentVersion</code>, <code>/sobjects/PermissionSet</code>. The query text contains the run id.</td>
+          <td>The Tooling call is also a REST call, so it is in this CSV, under <code>/tooling/query</code>. It still does not create an <code>ApiEvent</code>.</td>
+        </tr>
+        <tr>
+          <td><code>Report</code></td>
+          <td>The synchronous report run.</td>
+          <td>Not <code>ReportExport</code>. The script runs the report. It does not export it.</td>
+        </tr>
+        <tr>
+          <td><code>BulkApi2</code></td>
+          <td>The Bulk API 2.0 query job: created, in progress, and complete.</td>
+          <td>Not <code>BulkApi</code>. That type is Bulk API 1.0. This script uses Bulk API 2.0.</td>
+        </tr>
+        <tr>
+          <td><code>ContentTransfer</code></td>
+          <td>The file upload and the download of <code>VersionData</code>, when your org writes that file type for this action.</td>
+          <td>If the hourly <code>ContentTransfer</code> file has no row, use <code>FileEvent</code> after storage is enabled. Do not expect <code>DocumentAttachmentDownloads</code> for this test.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><code>ApiTotalUsage</code> is a daily total. This test increases that total. It does not list the individual queries. <code>Login</code> gets a row from <code>sf org login web</code>, not from the generator. <code>Logout</code>, <code>URI</code>, and <code>LightningPageView</code> are not produced by this script.</p>
+    <p>There is no Event Log File whose job is “permission set assigned.” That detail is <code>PermissionSetEvent</code> in the real-time objects, after storage is on. The REST calls that created and deleted the permission set are in <code>RestApi</code>.</p>
+
+    <h2 id="done">A result you can trust</h2>
+    <p>You are done when all of these are true.</p>
+    <ol>
+      <li>The terminal shows a run id, and <code>emgen-&lt;run id&gt;.json</code> and <code>emgen-&lt;run id&gt;.html</code> are next to the script.</li>
+      <li><code>coverage</code> says <code>received</code> for <code>ApiEvent</code> Query, QueryAll, and DeleteSoft. QueryMore is <code>received</code> when some object had more than 200 rows. If every object is smaller, QueryMore says it was not produced. That is an org-size limit, not a monitoring failure.</li>
+      <li><code>coverage</code> says <code>received</code> for <code>ReportEvent</code> and <code>ListViewEvent</code>.</li>
+      <li>A SOQL query on <code>ApiEvent</code> for <code>windowStart</code> returns rows whose <code>Query</code> or <code>AdditionalInfo</code> contains the run id.</li>
+      <li>After the hourly file is generated, the <code>RestApi</code> CSV for that hour contains the same run id.</li>
+    </ol>
+    <p><code>BulkApiResultEvent</code>, <code>FileEvent</code>, and <code>PermissionSetEvent</code> are extra proof. They count only after you enable storage and run the script again. Until then, an error that the entity does not support query is the expected reading, and the underlying REST and Bulk activity is already on <code>ApiEvent</code> and, an hour later, on <code>RestApi</code> and <code>BulkApi2</code>.</p>
+
+    <footer>Hand this page over with em_event_generator.py. Event Log Objects are the real-time check. Event Log Files are the hourly CSV check.</footer>
+  </main>
+</body>
+</html>
