@@ -6,92 +6,189 @@
   <title>Confirm Salesforce Shield is recording events</title>
   <style>
     :root {
-      --ink: #16324f;
-      --muted: #5c738a;
-      --line: #d7e2ec;
-      --paper: #f4f7fa;
-      --card: #ffffff;
-      --navy: #0c3a66;
-      --teal: #0e7c86;
-      --amber: #8a5a12;
-      --amber-bg: #fbf3e4;
-      --code: #f7f1e8;
+      --sf-blue: #0176d3;
+      --sf-blue-hover: #014486;
+      --sf-navy: #032d60;
+      --sf-ink: #181818;
+      --sf-muted: #444444;
+      --sf-page: #f3f3f3;
+      --sf-card: #ffffff;
+      --sf-line: #e5e5e5;
+      --sf-sky: #eef4ff;
+      --sf-success: #2e844a;
+      --sf-warning-bg: #fbf3e0;
+      --sf-warning-ink: #8c4b02;
+      --sf-warning-line: #dd7a01;
+      --shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 16px/1.55 "Segoe UI", Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 280px at 100% -40px, rgba(1, 118, 211, 0.16), transparent 60%),
+        var(--sf-page);
+      color: var(--sf-ink);
+      font: 16px/1.55 "Salesforce Sans", "Segoe UI", Arial, sans-serif;
     }
-    main { max-width: 880px; margin: 0 auto; padding: 40px 24px 72px; }
+    a { color: var(--sf-blue); }
+    a:hover { color: var(--sf-blue-hover); }
+    a:focus-visible { outline: 2px solid var(--sf-blue); outline-offset: 2px; }
+    .brandbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--sf-navy);
+      color: #fff;
+      padding: 8px 28px;
+      box-shadow: 0 2px 4px rgba(3, 45, 96, 0.25);
+    }
+    .brandbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #1b96ff, #0176d3 45%, #0b5cab);
+    }
+    .logo {
+      height: 64px;
+      width: auto;
+      display: block;
+      flex: none;
+    }
+    .product {
+      color: #aacbff;
+      font-size: 14px;
+    }
+    main { max-width: 920px; margin: 0 auto; padding: 28px 24px 64px; }
+    header.hero {
+      background: var(--sf-card);
+      border: 1px solid var(--sf-line);
+      border-top: 4px solid var(--sf-blue);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 22px 24px 8px;
+      margin-bottom: 16px;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--sf-blue);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
     header h1 {
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       font-size: 32px;
-      letter-spacing: -0.03em;
-      color: var(--navy);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--sf-navy);
       line-height: 1.2;
     }
-    header p { margin: 0 0 10px; }
+    header p { margin: 0 0 12px; }
+    .btn {
+      display: inline-block;
+      background: var(--sf-blue);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 8px 16px;
+      margin: 0 8px 4px 0;
+      box-shadow: var(--shadow);
+    }
+    .btn:hover { background: var(--sf-blue-hover); color: #fff; }
+    .cta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .cta-line > span { flex: 1 1 220px; min-width: 0; }
     nav {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin: 22px 0 8px;
+      background: var(--sf-card);
+      border: 1px solid var(--sf-line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px 18px 8px;
+      margin: 0 0 8px;
     }
-    nav a { color: var(--teal); text-decoration: none; }
+    nav strong {
+      display: block;
+      color: var(--sf-navy);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    nav ol {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+    }
+    nav li { margin: 0; }
+    nav a { text-decoration: none; font-weight: 700; }
     nav a:hover { text-decoration: underline; }
-    nav ol { margin: 8px 0 0; padding-left: 20px; }
     h2 {
-      margin: 40px 0 12px;
+      margin: 36px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #d8e6fe;
       font-size: 22px;
-      letter-spacing: -0.02em;
-      color: var(--navy);
+      color: var(--sf-navy);
     }
-    h3 { margin: 22px 0 8px; font-size: 16px; color: var(--navy); }
+    h3 { margin: 22px 0 8px; font-size: 16px; color: var(--sf-navy); }
     p { margin: 0 0 12px; }
     ul, ol { margin: 0 0 12px; padding-left: 22px; }
-    li { margin: 4px 0; }
+    li { margin: 6px 0; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.92em;
-      background: #e7eef5;
+      font-size: 0.9em;
+      background: var(--sf-sky);
+      color: var(--sf-navy);
       padding: 1px 5px;
       border-radius: 4px;
     }
     pre {
-      background: var(--code);
-      border: 1px solid #eadfce;
-      border-radius: 12px;
+      background: #f8fbff;
+      border: 1px solid #d8e6fe;
+      border-left: 4px solid var(--sf-blue);
+      border-radius: 4px;
       padding: 14px 16px;
       overflow-x: auto;
-      margin: 0 0 14px;
+      margin: 8px 0 14px;
     }
-    pre code { background: none; padding: 0; font-size: 13px; line-height: 1.45; }
+    pre code { background: none; padding: 0; color: var(--sf-navy); font-size: 13px; line-height: 1.5; }
     table {
       width: 100%;
       border-collapse: collapse;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      background: var(--sf-card);
+      border: 1px solid var(--sf-line);
+      border-radius: 8px;
       overflow: hidden;
       margin: 0 0 16px;
+      box-shadow: var(--shadow);
     }
     th, td {
       text-align: left;
       padding: 10px 12px;
       vertical-align: top;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--sf-line);
     }
     th {
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      background: #f8fbfd;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sf-navy);
+      background: var(--sf-sky);
     }
     tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #f8fbff; }
     .pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -99,41 +196,64 @@
       margin: 14px 0 16px;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px 16px;
+      background: var(--sf-card);
+      border: 1px solid var(--sf-line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px 14px;
     }
+    .card:first-child { border-top: 4px solid var(--sf-blue); }
+    .card:last-child { border-top: 4px solid var(--sf-success); }
     .card h3 { margin: 0 0 6px; }
-    .card p { margin: 0; color: var(--ink); }
+    .card p { margin: 0; }
     .note {
-      background: var(--amber-bg);
-      border: 1px solid #ead7b0;
-      border-radius: 12px;
+      background: var(--sf-warning-bg);
+      border: 1px solid #f3e2b8;
+      border-left: 4px solid var(--sf-warning-line);
+      border-radius: 4px;
+      color: var(--sf-warning-ink);
       padding: 14px 16px;
       margin: 0 0 14px;
     }
+    .note a { color: var(--sf-navy); font-weight: 700; }
     .steps { padding-left: 22px; }
     .steps > li { margin: 0 0 16px; }
-    footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+    footer {
+      margin: 36px 0 0;
+      background: var(--sf-navy);
+      color: #d6e6ff;
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 14px;
+    }
     @media (max-width: 720px) {
-      .pair { grid-template-columns: 1fr; }
-      main { padding: 24px 14px 48px; }
+      .pair, nav ol { grid-template-columns: 1fr; }
+      .brandbar { padding: 12px 16px; }
+      .product { display: none; }
+      main { padding: 20px 14px 40px; }
       header h1 { font-size: 26px; }
+      table { display: block; overflow-x: auto; }
     }
     @media print {
       body { background: white; }
+      .brandbar { position: static; box-shadow: none; }
       nav { break-after: avoid; }
       pre, table, .card, .note { break-inside: avoid; }
+      tbody tr:hover td { background: transparent; }
     }
   </style>
 </head>
 <body>
+  <div class="brandbar">
+    <img class="logo" src="../text-to-html/output/assets/salesforce-logo.png" alt="Salesforce">
+    <span class="product">Shield · Event Monitoring</span>
+  </div>
   <main>
-    <header>
+    <header class="hero">
+      <p class="eyebrow">Customer guide</p>
       <h1>Confirm Salesforce Shield is recording events</h1>
       <p>The script and this guide are in <a href="https://github.com/gyantsos123/gyantsos/tree/main/shield-event-generator">gyantsos123/gyantsos</a>.</p>
-      <p><a href="https://gyantsos123.github.io/gyantsos/shield-event-generator/example-output.html">Open the example output</a>. That page is a real run, so you can see the report before you run anything.</p>
+      <p class="cta-line"><a class="btn" href="https://gyantsos123.github.io/gyantsos/shield-event-generator/example-output.html">Open the example output</a><span>That page is a real run, so you can see the report before you run anything.</span></p>
       <p>Use this with <code>em_event_generator.py</code>. The script does not insert fake events. Salesforce creates the events when the script does real work in the org. You then compare what the script printed with what Event Monitoring stored.</p>
     </header>
 
