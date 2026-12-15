@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event Monitoring run EMGEN20261010T195609Z</title>
+  <style>
+    :root {
+      --ink: #16324f;
+      --muted: #5c738a;
+      --line: #d7e2ec;
+      --paper: #f4f7fa;
+      --card: #ffffff;
+      --navy: #0c3a66;
+      --teal: #0e7c86;
+      --amber: #8a5a12;
+      --amber-bg: #fbf3e4;
+      --green: #1d6b45;
+      --green-bg: #e7f6ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+    }
+    header p { margin: 0; color: var(--muted); }
+    .meta { margin-top: 6px; font-size: 14px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 28px 0 8px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat b {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+    }
+    .stat span { color: var(--muted); font-size: 13px; }
+    h2 {
+      margin: 36px 0 12px;
+      font-size: 18px;
+      color: var(--navy);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f8fbfd;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:nth-child(even) { background: #f8fbfd; }
+    .time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 650;
+      background: #e7eef5;
+      color: var(--navy);
+    }
+    .pill.report, .pill.list { background: #e5f4f5; color: var(--teal); }
+    .pill.delete { background: var(--amber-bg); color: var(--amber); }
+    .note, .gap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .gap { background: var(--amber-bg); border-color: #ead7b0; }
+    .gap strong { color: var(--amber); }
+    ul { margin: 8px 0 0; padding-left: 18px; }
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      main { padding: 24px 14px 48px; }
+    }
+    @media print {
+      body { background: white; }
+      .stat, table, .note, .gap { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>What Event Monitoring stored</h1>
+      <p>New Shield Org · storm.3d6835e6772382@salesforce.com</p>
+      <p class="meta">Run EMGEN20261010T195609Z · Oct 10, 2026, 3:56–4:01 PM ET · Connected app 0H4Ho0000016ZJFKA2</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><b>28</b><span>Events stored</span></div>
+      <div class="stat"><b>26</b><span>ApiEvent</span></div>
+      <div class="stat"><b>1</b><span>ReportEvent</span></div>
+      <div class="stat"><b>1</b><span>ListViewEvent</span></div>
+    </section>
+
+    <h2>Stored events</h2>
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Event</th><th>Action</th><th>What Salesforce recorded</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="time">3:56:03 PM</td><td><span class="pill delete">ApiEvent</span></td><td>Delete</td><td>Account removed just before this run</td></tr>
+        <tr><td class="time">3:56:11 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>User, 1 row</td></tr>
+        <tr><td class="time">3:56:12 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Account, 20 rows</td></tr>
+        <tr><td class="time">3:56:14 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Contact, 20 rows</td></tr>
+        <tr><td class="time">3:56:15 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Lead, 20 rows</td></tr>
+        <tr><td class="time">3:56:17 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Opportunity, 20 rows</td></tr>
+        <tr><td class="time">3:56:18 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Case, 20 rows</td></tr>
+        <tr><td class="time">3:56:20 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Task, 20 rows</td></tr>
+        <tr><td class="time">3:56:21 PM</td><td><span class="pill">ApiEvent</span></td><td>QueryAll</td><td>Account, 10 rows</td></tr>
+        <tr><td class="time">3:56:22 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Account count, 92</td></tr>
+        <tr><td class="time">3:56:23 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Contact count, 145</td></tr>
+        <tr><td class="time">3:56:24 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Lead count, 1,077</td></tr>
+        <tr><td class="time">3:56:26 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Lead, first page of 1,077</td></tr>
+        <tr><td class="time">3:56:27 PM</td><td><span class="pill">ApiEvent</span></td><td>QueryMore</td><td>Lead, next page</td></tr>
+        <tr><td class="time">3:56:33 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Report list, 15 reports</td></tr>
+        <tr><td class="time">3:56:35 PM</td><td><span class="pill report">ReportEvent</span></td><td>Run</td><td># Total Members, tabular, 322 rows</td></tr>
+        <tr><td class="time">3:56:38 PM</td><td><span class="pill list">ListViewEvent</span></td><td>Read</td><td>All - Company Accounts, 15 rows</td></tr>
+        <tr><td class="time">3:56:41 PM</td><td><span class="pill">ApiEvent</span></td><td>Bulk query</td><td>Account, 30 rows</td></tr>
+        <tr><td class="time">3:56:44 PM</td><td><span class="pill">ApiEvent</span></td><td>Bulk query</td><td>Bulk job status, 1 row</td></tr>
+        <tr><td class="time">3:56:44 PM</td><td><span class="pill">ApiEvent</span></td><td>Bulk query</td><td>Bulk batch record count, 1 row</td></tr>
+        <tr><td class="time">3:56:44 PM</td><td><span class="pill">ApiEvent</span></td><td>Bulk query</td><td>Bulk supplementary result, 0 rows</td></tr>
+        <tr><td class="time">3:56:46 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Bulk batch options, 1 row</td></tr>
+        <tr><td class="time">3:56:46 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Bulk batch id, 1 row</td></tr>
+        <tr><td class="time">3:56:51 PM</td><td><span class="pill">ApiEvent</span></td><td>Query</td><td>Test file lookup</td></tr>
+        <tr><td class="time">4:01:05 PM</td><td><span class="pill delete">ApiEvent</span></td><td>Delete</td><td>Test account</td></tr>
+        <tr><td class="time">4:01:06 PM</td><td><span class="pill delete">ApiEvent</span></td><td>Delete</td><td>Test file</td></tr>
+        <tr><td class="time">4:01:09 PM</td><td><span class="pill delete">ApiEvent</span></td><td>Delete</td><td>Permission set assignment</td></tr>
+        <tr><td class="time">4:01:11 PM</td><td><span class="pill delete">ApiEvent</span></td><td>Delete</td><td>Empty permission set</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Not in the event store</h2>
+    <div class="gap">
+      <strong>Three event types are not queryable in this org.</strong>
+      BulkApiResultEvent, FileEvent, and PermissionSetEvent. The bulk download, file download, and permission-set assignment still ran. Storage for those types is off in Event Manager.
+    </div>
+    <div class="note" style="margin-top: 12px;">
+      No LoginEvent or LogoutEvent. This run reused the existing CLI session. Lightning page views, Classic page views, and Login As were not attempted. A Tooling API read did not create an ApiEvent.
+      <ul>
+        <li>Checking the event objects afterward added 32 more ApiEvent rows.</li>
+        <li>Generator queries contain EMGEN20261010T195609Z.</li>
+      </ul>
+    </div>
+
+    <footer>
+      Source: stored Event Log Objects for run EMGEN20261010T195609Z. Times are EventDate in Eastern Time.
+    </footer>
+  </main>
+</body>
+</html>
